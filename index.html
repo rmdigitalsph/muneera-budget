@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Muneera's Budget</title>
+<title>Reen Budget Tracker</title>
 <meta name="claude:search" content="A personal phone-style budget tracker with a coloured header and a ring showing how much money is free. Shows what is safe to spend today, bills by payday, wallets, savings goals and total owed, with a daily check-in, and lets the owner change the name, colour, font, logo and effects. Also known as a bills tracker or payday planner app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="A personal budget tracker.">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Muneera's Budget">
+<meta name="apple-mobile-web-app-title" content="Reen">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="reen-180.png"><link rel="icon" href="reen-192.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--soft:light-dark(#636368,#a1a1a8);--line:light-dark(#d9d9de,#38383a);--fill:light-dark(#e6e6eb,#2c2c2e);--red:light-dark(#c9150a,#ff6961);--hue:#0a66d8;--ac:var(--hue);--on:#fff;
 --face:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
@@ -70,11 +70,11 @@ h3 button{font-weight:400;font-size:17px;min-height:32px}
 .cat{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:7px 16px}.bar{height:9px;border-radius:9px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
 .wide{width:100%;min-height:50px;border-radius:14px;background:var(--ac);color:var(--on);font-weight:600;margin-top:14px}.wide.alt{background:var(--fill);color:var(--ink)}
 .sw{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-.sw .logo{border-radius:12px;background:#0d2347;padding:0;overflow:hidden}.sw .logo svg{width:100%;height:100%;display:block}
+.sw .logo{border-radius:12px;background:#0d2347;padding:0;overflow:hidden}.full{display:block;width:min(220px,56%);margin:18px auto 4px;border-radius:26px}.sw .logo img,.sw .logo svg{width:100%;height:100%;display:block}
 .sw input{width:44px;height:44px;padding:0;border:0;background:none}
 .seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin:8px 16px 14px}.seg button{flex:1;border-radius:10px;font-size:15px;min-height:40px}.seg [aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 4px #0003}
 .lab{padding:14px 16px 0;font-size:15px;color:var(--soft)}
-#me{display:flex;gap:14px;align-items:center;width:100%;text-align:left}#me svg{width:62px;height:62px;border-radius:15px;flex:none}
+#me{display:flex;gap:14px;align-items:center;width:100%;text-align:left}#me img,#me svg{width:62px;height:62px;border-radius:15px;flex:none}
 </style>
 <section class="tab" id="t-month" hidden>
  <div class="nav"><h1 id="mon"></h1><div><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div>
@@ -87,7 +87,7 @@ h3 button{font-weight:400;font-size:17px;min-height:32px}
  <h3>Salary</h3><button class="card row" id="sal" style="width:100%"></button>
 </section>
 <section class="tab" id="t-me" hidden>
- <h1>My style</h1><button class="card pad" id="me"></button>
+ <h1>My style</h1><img class="full" style="margin:0 auto 16px" src="logo.jpg" alt="Reen Budget Tracker"><button class="card pad" id="me"></button>
  <h3>Colour</h3><div class="card sw" id="cols"></div>
  <h3>Logo</h3><div class="card sw" id="logos"></div>
  <h3>Look</h3><div class="card"><p class="lab">Font</p><div class="seg" data-s="font"></div><p class="lab">Appearance</p><div class="seg" data-s="mode"></div><p class="lab">Effects</p><div class="seg" data-s="fx"></div></div>

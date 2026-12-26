@@ -11,7 +11,7 @@ const shift=(m,k)=>{const d=D(m+'-01');d.setMonth(d.getMonth()+k);return iso(d).
 const fridays=m=>{const r=[];let f=friday(m+'-01');if(f<m+'-01')f=plus(f,7);for(;f.slice(0,7)===m;f=plus(f,7))r.push(f);return r};
 const newId=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const fresh=()=>({v:1,look:{name:'Muneera',color:'#0a66d8',font:'system',mode:'auto',fx:'on',logo:'letter'},pay:{start:today().slice(0,7),salary:0,extra:0,extraDay:23},wallets:{cash:{name:'Cash',amount:0}},bills:{},items:{},goals:{},debts:{},days:[],from:'cash'});
+const fresh=()=>({v:1,look:{name:'Reen',color:'#0a66d8',font:'system',mode:'auto',fx:'on',logo:'reen',brand:1},pay:{start:today().slice(0,7),salary:0,extra:0,extraDay:23},wallets:{cash:{name:'Cash',amount:0}},bills:{},items:{},goals:{},debts:{},days:[],from:'cash'});
 let S=fresh(),db=null,ready=false,tab='today',month=today().slice(0,7),shown=[],act=null,last='';
 const KEY='my-budget';
 
@@ -41,12 +41,14 @@ function monthItems(m){
 const total=(l,f=()=>1)=>l.filter(f).reduce((s,i)=>s+n(i.amount),0);
 const saved=g=>total(Object.values(S.items),i=>i.to==='g:'+g&&i.done&&!i.gone);
 
-const LOGO={letter:'',
+const LOGO={reen:'',letter:'',
  wallet:'<rect x="-29" y="-19" width="58" height="42" rx="9" fill="#fff"/><path d="M-20-19L14-31a5 5 0 0 1 7 5v7Z" fill="#fff" opacity=".7"/><rect x="9" y="-5" width="24" height="15" rx="7.5" fill="var(--ac)"/><circle cx="18" cy="2.5" r="3" fill="#fff"/>',
  heart:'<path d="M0 27C-38 3-31-25-14-25-6-25-2-20 0-15 2-20 6-25 14-25 31-25 38 3 0 27Z" fill="#fff"/>',
  star:'<path d="M0-31L9-11 31-9 14 6 19 28 0 17-19 28-14 6-31-9-9-11Z" fill="#fff"/>'};
-const logo=k=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><rect x="-50" y="-50" width="100" height="100" fill="var(--ac)"/>${k==='letter'||!LOGO[k]?`<text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="var(--on)">${esc((S.look.name||'M')[0].toUpperCase())}</text>`:LOGO[k]||LOGO.wallet}</svg>`;
+const logo=k=>k==='reen'?'<img src="reen-192.png" alt="">':`<svg viewBox="-50 -50 100 100" aria-hidden="true"><rect x="-50" y="-50" width="100" height="100" fill="var(--ac)"/>${k==='letter'||!LOGO[k]?`<text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="var(--on)">${esc((S.look.name||'M')[0].toUpperCase())}</text>`:LOGO[k]||LOGO.wallet}</svg>`;
 
+// One-time switch to the Reen name and logo, only where the old defaults were never changed.
+function brand(){const L=S.look;if(L.brand)return;L.brand=1;if(L.name==='Muneera')L.name='Reen';if(L.logo==='letter')L.logo='reen'}
 function theme(){
   const L=S.look,e=document.documentElement,h=/^#[0-9a-f]{6}$/i.test(L.color)?L.color:'#0a66d8';
   e.style.setProperty('--hue',h);
@@ -54,7 +56,7 @@ function theme(){
   e.style.setProperty('--on',lum>.3?'#000':'#fff');
   e.dataset.font=L.font;if(L.mode!=='auto')e.dataset.theme=L.mode;else if(theme.set)delete e.dataset.theme;theme.set=L.mode!=='auto';
   document.body.classList.toggle('fx',L.fx==='on');
-  document.title=`${L.name}'s Budget`;
+  document.title=`${L.name} Budget Tracker`;
 }
 const check='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.3 3.3L13 4.8"/></svg>';
 function row(i){
@@ -211,7 +213,7 @@ async function give(name,type,data){
 $('exp').onclick=async()=>{const s=JSON.stringify(S);if(!window.claude?.use)return give('my-budget-backup.json','application/json',s);try{await navigator.clipboard.writeText(s);toast('Backup copied. Paste it into Notes to keep it.')}catch{toast('Couldn’t copy the backup.')}};
 function restore(s){let x;try{x=JSON.parse(s)}catch{}
   if(!x||!['wallets','bills','items'].every(k=>x[k]&&typeof x[k]==='object'))return toast('That isn’t a budget backup, so nothing changed.');
-  const f=fresh();change(()=>S={...f,...x,look:{...f.look,...x.look},pay:{...f.pay,...x.pay}},'Your budget is restored')}
+  const f=fresh();change(()=>{S={...f,...x,look:{...f.look,...x.look},pay:{...f.pay,...x.pay}};if(!x.look?.brand)delete S.look.brand;brand()},'Your budget is restored')}
 const imp=()=>{ask('Restore a backup',[{k:'text',l:'Paste your backup here',t:'area'}],v=>restore(v.text),null,'<label class="card" style="margin-top:14px"><span>Or pick the file</span><input type="file" id="file" accept=".json,application/json"></label>');$('file').onchange=async e=>{const f=e.target.files[0];if(f){const s=await f.text();$('dlg').close();restore(s)}}};
 $('imp').onclick=imp;
 function calendar(i){
@@ -223,7 +225,7 @@ $('pic').onclick=()=>{
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101014');g.addColorStop(1,S.look.color);x.fillStyle=g;x.fillRect(0,0,W,H);
   x.fillStyle='#fff';
   const T=(s,X,Y,z,w=400,a='left')=>{x.font=`${w} ${z}px ${ff}`;x.textAlign=a;x.fillText(s,X,Y)};
-  T(`${S.look.name}'s Budget`,80,170,44,600);T($('mon').textContent,80,260,80,700);
+  T(`${S.look.name} Budget Tracker`,80,170,44,600);T($('mon').textContent,80,260,80,700);
   const mi=shown,inc=total(mi,i=>i.kind==='income'),out=total(mi,i=>i.kind!=='income');let y=470;
   for(const[a,b]of sums(inc,out,mi)){T(a,80,y,46);T(peso(b),1000,y,64,700,'right');y+=105}
   y+=40;T('Biggest bills',80,y,40,600);y+=74;
@@ -243,8 +245,9 @@ async function start(){
     return;
   }
   let s=null;try{s=localStorage.getItem(KEY);if(s)S=JSON.parse(s);navigator.storage?.persist?.()}catch{}
+  if(s&&!S.look.brand){brand();store()}
   ready=true;draw();
-  if(!s)ask('Welcome',[{...NAME,l:'Your name',v:'Muneera'}],v=>change(()=>S.look.name=v.name.slice(0,20)),null,'<button type="button" class="wide alt" id="first">I have a backup to restore</button>'),$('first').onclick=imp;
+  if(!s)ask('Welcome',[{...NAME,l:'Your name',v:'Reen'}],v=>change(()=>S.look.name=v.name.slice(0,20)),null,'<img class="full" src="logo.jpg" alt="Reen Budget Tracker"><button type="button" class="wide alt" id="first">I have a backup to restore</button>'),$('first').onclick=imp;
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
