@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Muneera's Budget</title>
+<meta name="claude:search" content="A personal phone-style budget tracker with a coloured header and a ring showing how much money is free. Shows what is safe to spend today, bills by payday, wallets, savings goals and total owed, with a daily check-in, and lets the owner change the name, colour, font, logo and effects. Also known as a bills tracker or payday planner app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A personal budget tracker.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muneera's Budget">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--soft:light-dark(#636368,#a1a1a8);--line:light-dark(#d9d9de,#38383a);--fill:light-dark(#e6e6eb,#2c2c2e);--red:light-dark(#c9150a,#ff6961);--hue:#0a66d8;--ac:var(--hue);--on:#fff;
+--face:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-font=round]{--face:ui-rounded,"SF Pro Rounded",Nunito,-apple-system,sans-serif}
+:root[data-font=serif]{--face:ui-serif,"New York",Georgia,serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 var(--face);overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.txt{color:light-dark(color-mix(in srgb,var(--hue),#000 12%),color-mix(in srgb,var(--hue),#fff 45%))}
+.soft{color:var(--soft);font-size:15px}.neg{color:var(--red)}
+[hidden]{display:none!important}
+main{max-width:620px;margin:auto;padding-bottom:calc(110px + var(--sb))}
+section.tab{padding:0 16px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;padding:calc(var(--st) + 26px) 0 14px}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:26px 4px 9px;display:flex;justify-content:space-between;align-items:baseline}
+h3 button{font-weight:400;font-size:17px;min-height:32px}
+.card{background:var(--card);border-radius:20px;overflow:hidden}.pad{padding:16px}
+@media (prefers-reduced-motion:no-preference){.fx .tab:not([hidden])>*{animation:up .45s cubic-bezier(.2,.8,.2,1) backwards}.fx button:active{opacity:.55}@keyframes up{from{transform:translateY(10px);opacity:0}}}
+</style></head><body>
+<style>
+#sky{position:relative;margin:0 -16px;color:#fff;background:linear-gradient(color-mix(in srgb,var(--hue),#000 58%),color-mix(in srgb,var(--hue),#000 22%));padding:calc(var(--st) + 20px) 22px 54px;overflow:hidden;border-radius:0 0 32px 32px}
+#sky>*{position:relative}
+#ring{position:absolute;right:16px;top:calc(var(--st) + 18px);width:116px;height:116px}
+#hi{font-size:22px;font-weight:600;max-width:62%}#day{color:#fffd;font-size:15px}
+#safe{font-size:clamp(46px,14vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1;margin:66px 0 6px}
+#per{font-size:17px;color:#fff}
+#gift{display:flex;width:100%;align-items:center;gap:14px;text-align:left;margin-top:-34px;position:relative;box-shadow:0 8px 26px #0002}
+#gift svg{width:46px;height:46px;flex:none}
+#gift b{display:block}.week{display:flex;gap:6px;margin-top:7px}.week i{width:16px;height:16px;border-radius:50%;background:var(--fill)}.week i.y{background:var(--ac)}
+#wal{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+#wal button{flex:1 0 128px;text-align:left;padding:13px 15px}#wal b{display:block;font-size:20px}
+.row{display:flex;align-items:center;padding-left:14px}
+.row+.row .in,.row+.row>.in{border-top:.5px solid var(--line)}
+.tick{width:36px;flex:none;display:grid;place-items:center start}
+.tick i{width:25px;height:25px;border-radius:50%;border:1.8px solid var(--soft);display:grid;place-items:center;color:var(--on)}
+.on .tick i{background:var(--ac);border-color:var(--ac)}.tick svg{width:15px}
+.in{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:10px 16px 10px 0;min-height:56px}
+.in small{display:block;color:var(--soft);font-size:14px}.in>span:last-child{flex:none}
+.on .nm{color:var(--soft);text-decoration:line-through}.late small{color:var(--red);font-weight:600}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:12px 16px;border-top:.5px solid var(--line);font-size:15px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+</style>
+<main id="app">
+<section class="tab" id="t-today">
+ <div id="sky"><svg id="ring" viewBox="-50 -50 100 100" role="img"></svg><p id="hi"></p><p id="day"></p><p id="safe">–</p><p id="per">Loading…</p></div>
+ <button class="card pad" id="gift"></button>
+ <h3>My money</h3><div id="wal"></div>
+ <h3>Due soon</h3><div class="card" id="soon"></div>
+ <h3>Spent today<button class="txt" data-add="spend">Add</button></h3><div class="card" id="spent"></div>
+ <h3>What I owe</h3><div class="card" id="owe"></div>
+</section>
+<style>
+.nav{display:flex;align-items:center;justify-content:space-between;padding-top:calc(var(--st) + 18px)}
+.nav h1{padding:8px 0}.nav div{display:flex;gap:8px}.nav button{width:44px;background:var(--fill);border-radius:50%;font-size:24px;line-height:1}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 16px;gap:8px}.sum b{display:block;font-size:clamp(17px,5vw,21px)}
+.cat{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:7px 16px}.bar{height:9px;border-radius:9px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.wide{width:100%;min-height:50px;border-radius:14px;background:var(--ac);color:var(--on);font-weight:600;margin-top:14px}.wide.alt{background:var(--fill);color:var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.sw .logo{border-radius:12px;background:#0d2347;padding:0;overflow:hidden}.sw .logo svg{width:100%;height:100%;display:block}
+.sw input{width:44px;height:44px;padding:0;border:0;background:none}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin:8px 16px 14px}.seg button{flex:1;border-radius:10px;font-size:15px;min-height:40px}.seg [aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 4px #0003}
+.lab{padding:14px 16px 0;font-size:15px;color:var(--soft)}
+#me{display:flex;gap:14px;align-items:center;width:100%;text-align:left}#me svg{width:62px;height:62px;border-radius:15px;flex:none}
+</style>
+<section class="tab" id="t-month" hidden>
+ <div class="nav"><h1 id="mon"></h1><div><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div>
+ <div class="card sum" id="sum"></div><div id="cats"></div><div id="list"></div><button class="wide alt" id="pic">Save month as a picture</button>
+</section>
+<section class="tab" id="t-plan" hidden>
+ <h1>Plan</h1><div id="goals"></div>
+ <h3>Debts<button class="txt" data-add="debt">Add</button></h3><div class="card" id="debts"></div>
+ <h3>Repeating bills<button class="txt" data-add="tpl">Add</button></h3><div class="card" id="tpls"></div>
+ <h3>Salary</h3><button class="card row" id="sal" style="width:100%"></button>
+</section>
+<section class="tab" id="t-me" hidden>
+ <h1>My style</h1><button class="card pad" id="me"></button>
+ <h3>Colour</h3><div class="card sw" id="cols"></div>
+ <h3>Logo</h3><div class="card sw" id="logos"></div>
+ <h3>Look</h3><div class="card"><p class="lab">Font</p><div class="seg" data-s="font"></div><p class="lab">Appearance</p><div class="seg" data-s="mode"></div><p class="lab">Effects</p><div class="seg" data-s="fx"></div></div>
+ <h3>My data</h3><p class="soft" id="where" style="margin:0 4px"></p><button class="wide alt" id="exp">Back up my data</button><button class="wide alt" id="imp">Restore from a backup</button>
+</section>
+</main>
+<style>
+#tabs{position:fixed;z-index:2;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:.5px solid var(--line);padding-bottom:var(--sb)}
+#tabs div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+#tabs button{min-height:58px;font-size:13px;color:var(--soft)}#tabs svg{display:block;width:25px;height:25px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{color:light-dark(color-mix(in srgb,var(--hue),#000 12%),color-mix(in srgb,var(--hue),#fff 45%));font-weight:600}
+#tabs #plus{width:50px;height:50px;min-height:50px;border-radius:50%;background:var(--ac);color:var(--on);margin:auto}#plus svg{margin:auto;stroke-width:2.4}
+dialog{border:0;padding:0 18px calc(20px + var(--sb));margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:26px 26px 0 0}
+dialog::backdrop{background:#0007}
+@media (prefers-reduced-motion:no-preference){.fx dialog[open]{animation:sheet .38s cubic-bezier(.2,.9,.2,1)}@keyframes sheet{from{transform:translateY(100%)}}.fx #ring{animation:glow 1.1s ease-out}@keyframes glow{from{opacity:0;transform:translateY(26px)}}}
+.bar1{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:1}.bar1 button:first-child{justify-self:start}.bar1 button:last-child{justify-self:end;font-weight:600}
+dialog label{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:52px;border-bottom:.5px solid var(--line)}dialog label:last-child{border:0}dialog label span{flex:0 0 40%}
+dialog input,dialog select,dialog textarea{flex:1;width:100%;border:0;background:none;text-align:right;font-size:17px;min-height:44px;border-radius:6px}dialog textarea{text-align:left;min-height:120px;padding:12px 16px}
+#kinds{display:grid;gap:10px}
+#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(74px + var(--sb));max-width:440px;margin:auto;background:#1c1c1e;color:#fff;border-radius:16px;padding:4px 8px 4px 18px;display:flex;justify-content:space-between;align-items:center;min-height:52px;box-shadow:0 6px 24px #0005}
+#toast button{color:#7fb8ff;font-weight:600;padding:0 12px}
+</style>
+<nav id="tabs"><div>
+<button data-t="today"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg>Today</button>
+<button data-t="month"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Month</button>
+<button id="plus" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button data-t="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>Plan</button>
+<button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/></svg>My style</button>
+</div></nav>
+<dialog id="dlg"><form id="form" method="dialog"><div class="bar1"><button type="button" class="txt" id="dC">Cancel</button><b id="dT"></b><button class="txt" id="dS">Save</button></div><div class="card" id="dF"></div><p class="neg" id="dE" role="alert" style="padding:8px 4px 0"></p><div id="dX"></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script src="app.js"></script>
+</body></html>
