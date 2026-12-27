@@ -43,7 +43,10 @@ h3 button{font-weight:400;font-size:17px;min-height:32px}
 #gift b{display:block}.week{display:flex;gap:6px;margin-top:7px}.week i{width:16px;height:16px;border-radius:50%;background:var(--fill)}.week i.y{background:var(--ac)}
 #wal{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
 #wal button{flex:1 0 128px;text-align:left;padding:13px 15px}#wal b{display:block;font-size:20px}
-.row{display:flex;align-items:center;padding-left:14px}
+.row{display:flex;align-items:center;padding-left:14px;position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.row>.tick,.row>.in{transform:translateX(var(--x,0));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.swipe{position:absolute;inset:0 0 0 auto;width:156px;display:flex;transform:translateX(calc(156px + var(--x,0px)));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.swipe button{flex:1;color:#fff;font-weight:600;font-size:16px;background:#5b5b60}.swipe [data-sw=del]{background:#d70015}.drag>*{transition:none!important}
 .row+.row .in,.row+.row>.in{border-top:.5px solid var(--line)}
 .tick{width:36px;flex:none;display:grid;place-items:center start}
 .tick i{width:25px;height:25px;border-radius:50%;border:1.8px solid var(--soft);display:grid;place-items:center;color:var(--on)}

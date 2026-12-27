@@ -188,16 +188,42 @@ function tpl(id){
 }
 const add={spend:()=>item({kind:'spend',date:today()},1),bill:()=>item({kind:'bill',payday:wk()},1),income:()=>item({kind:'income',payday:wk()},1),goal:()=>simple('goals','','Goal'),debt:()=>simple('debts','','Debt'),tpl:()=>tpl('')};
 $('plus').onclick=()=>{ask('Add',[],null,null,'<div id="kinds"><button type="button" class="wide" data-add="spend">Spending</button><button type="button" class="wide alt" data-add="bill">Bill</button><button type="button" class="wide alt" data-add="income">Income</button></div>')};
+const find=id=>{const tm=friday(today()).slice(0,7);for(const m of [month,tm,shift(tm,-1),shift(tm,1)]){const i=monthItems(m).find(x=>x.id===id);if(i)return i}};
 document.addEventListener('click',e=>{
   if(!ready)return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t)go(d.t);else if(d.add)add[d.add]();
   else if('w'in d)simple('wallets',d.w,'Wallet');else if(d.g)simple('goals',d.g,'Goal');else if(d.d)simple('debts',d.d,'Debt');else if(d.b)tpl(d.b);
   else if(d.c)change(()=>S.look.color=d.c);else if(d.l)change(()=>S.look.logo=d.l);else if(d.v)change(()=>S.look[b.parentNode.dataset.s]=d.v);
-  else if(d.e||d.k){const id=d.e||d.k,tm=friday(today()).slice(0,7);let i;for(const m of [month,tm,shift(tm,-1),shift(tm,1)])if(i=monthItems(m).find(x=>x.id===id))break;if(!i)return;
+  else if(d.e||d.k){const id=d.e||d.k,i=find(id);if(!i)return;
     if(d.e)return item(i);
     if(i.kind==='spend')return item(i);
     change(()=>put(id,i.done?{...i,done:false,from:'',hit:''}:mark(i)),i.done?`${i.name}: not paid yet`:`${i.name} ${i.kind==='income'?'received':'paid'}${S.wallets[S.from]?(i.kind==='income'?' into ':' from ')+S.wallets[S.from].name:''}`)}
 });
+// Swipe a row left for Edit and Delete
+const SW=156;let sw=null,open=null,ate=false;
+const slide=(r,x)=>r.style.setProperty('--x',x+'px');
+const shut=()=>{if(!open)return;const r=open;open=null;slide(r,0);setTimeout(()=>{if(open!==r)r.querySelector('.swipe')?.remove()},260)};
+addEventListener('pointerdown',e=>{
+  ate=false;if(e.target.closest('.swipe'))return;const r=e.target.closest('.row');
+  if(open&&open!==r)shut();
+  const b=r?.querySelector('[data-e],[data-d],[data-b]');if(b&&e.isPrimary&&!e.button)sw={r,b,x:e.clientX,y:e.clientY,from:open===r?-SW:0,on:false};
+});
+addEventListener('pointermove',e=>{
+  if(!sw||!e.isPrimary)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(Math.abs(dx)<10)return;sw.on=true;sw.r.classList.add('drag');
+    if(!sw.r.querySelector('.swipe')){const d=document.createElement('div');d.className='swipe';d.innerHTML='<button type="button" data-sw="edit">Edit</button><button type="button" data-sw="del">Delete</button>';sw.r.append(d)}}
+  sw.at=Math.max(-SW-24,Math.min(0,sw.from+dx));slide(sw.r,sw.at);
+});
+const drop=()=>{if(!sw)return;const s=sw;sw=null;if(!s.on)return;s.r.classList.remove('drag');ate=true;setTimeout(()=>ate=false,350);open=s.r;if(s.at<(s.from?-SW*.75:-SW*.3))slide(s.r,-SW);else shut()};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+addEventListener('click',e=>{
+  const s=e.target.closest('[data-sw]'),r=e.target.closest('.row');
+  if(!s){if(ate||(open&&open===r)){e.stopPropagation();e.preventDefault();if(!ate)shut();ate=false}return}
+  e.stopPropagation();const b=r.querySelector('[data-e],[data-d],[data-b]'),d=b.dataset;shut();
+  if(s.dataset.sw==='edit')return b.click();
+  if(d.e){const i=find(d.e);if(i)change(()=>put(d.e,{...i,gone:true}),`${i.name} deleted`)}
+  else{const k=d.d?'debts':'bills',id=d.d||d.b,nm=S[k][id].name;change(()=>delete S[k][id],`${nm} deleted`)}
+},true);
 $('cols').addEventListener('change',e=>{if(e.target.id==='own')change(()=>S.look.color=e.target.value)});
 $('gift').onclick=()=>{if(!S.days.includes(today()))change(()=>{S.days=[...S.days,today()].slice(-400)});else add.spend()};
 $('prev').onclick=()=>{month=shift(month,-1);draw()};$('next').onclick=()=>{month=shift(month,1);draw()};
@@ -241,7 +267,7 @@ async function start(){
     const slow=setTimeout(()=>{if(!ready)$('per').textContent='Taking a while to load. Check your connection.'},10000);
     try{db=await window.claude.use('db')}catch{}
     if(!db){clearTimeout(slow);$('per').textContent='Sign in to Claude to open your budget.';return}
-    db.doc('state/main').onSnapshot(s=>{clearTimeout(slow);if(s.exists)S=JSON.parse(JSON.stringify(s.data()));else if(s.metadata?.fromCache)return;ready=true;draw()},()=>{if(!ready)$('per').textContent='Your budget couldn’t load. Reopen the page.'});
+    db.doc('state/main').onSnapshot(s=>{clearTimeout(slow);if(s.exists){S=JSON.parse(JSON.stringify(s.data()));brand()}else if(s.metadata?.fromCache)return;ready=true;draw()},()=>{if(!ready)$('per').textContent='Your budget couldn’t load. Reopen the page.'});
     return;
   }
   let s=null;try{s=localStorage.getItem(KEY);if(s)S=JSON.parse(s);navigator.storage?.persist?.()}catch{}
