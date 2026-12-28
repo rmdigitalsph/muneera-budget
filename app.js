@@ -68,11 +68,17 @@ const CAT={
  Fun:['#a07800','<path d="M12 3.800l2.5 5.1 5.6.8-4 4 .9 5.5-5-2.6-5 2.6.9-5.5-4-4 5.6-.8Z"/>'],
  Other:['#5b6470','<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>']};
 const icon=c=>{const k=CAT[c]||CAT.Other;return `<span class="ic" style="--c:${k[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg></span>`};
+const ICO=[[/gcash|maya|pay/i,'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>','#0a66d8'],[/cash|wallet/i,'<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>','#248a3d'],[/./,'<path d="M4 9l8-5 8 5H4M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>','']],PAL=['#c93400','#5856d6','#b25000','#0071a4'];
+const wicon=w=>{const k=ICO.find(x=>x[0].test(w.name))||ICO[2],b=Object.values(S.wallets).filter(x=>(ICO.find(y=>y[0].test(x.name))||ICO[2])===ICO[2]);return `<span class="ic" style="--c:${k[2]||PAL[Math.max(0,b.indexOf(w))%4]}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg></span>`};
+const BILL='<span class="ic" style="--c:#5b6470"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>',INC='<span class="ic" style="--c:#248a3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>';
+const txs=()=>Object.entries(S.items).filter(([,i])=>i.done&&!i.gone).map(([id,i])=>({...i,id,day:i.paid||i.date||''})).sort((a,b)=>b.day.localeCompare(a.day)||n(b.on)-n(a.on));
+const txrow=i=>{const w=S.wallets[i.from]?.name;return `<div class="row">${i.kind==='spend'?icon(i.cat):i.kind==='income'?INC:BILL}<button class="in" data-e="${esc(i.id)}"><span><span class="nm">${esc(i.name)}</span><small>${w?(i.kind==='income'?'Into ':'From ')+esc(w):'Wallet not set, tap to add'}</small></span><span class="${i.kind==='income'?'plus':''}">${i.kind==='income'?'+':'−'}${peso(i.amount)}</span></button></div>`};
 const check='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.3 3.3L13 4.8"/></svg>';
+const wname=i=>i.done&&(S.wallets[i.from]?.name||'');
 function row(i){
   const t=today(),g=i.due?gap(t,i.due):0,late=i.kind==='bill'&&!i.done&&i.due&&g<0;
   const when=!i.due?'':late?`Overdue, was due ${nice(i.due)}`:!i.done&&g===0?'Due today':!i.done&&g===1?'Due tomorrow':!i.done&&g<=7?`Due in ${g} days, ${nice(i.due)}`:`Due ${nice(i.due)}`;
-  const sub=[when,i.date&&nice(i.date),i.cat&&i.cat!==i.name&&i.cat,i.note].filter(Boolean).join(' · ');
+  const sub=[when,i.date&&nice(i.date),i.cat&&i.cat!==i.name&&i.cat,wname(i)&&(i.kind==='income'?'Into ':'Paid from ')+wname(i),i.note].filter(Boolean).join(' · ');
   return `<div class="row ${i.done&&i.kind!=='spend'?'on':''} ${late?'late':''}">${i.kind==='spend'?icon(i.cat):`<button class="tick" data-k="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.kind==='income'?'Received':'Paid'}: ${esc(i.name)}"><i>${i.done?check:''}</i></button>`}<button class="in" data-e="${esc(i.id)}"><span><span class="nm">${esc(i.name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</span><span>${i.kind==='income'?'+':''}${peso(i.amount)}</span></button></div>`;
 }
 const line=(a,b,sub,data='')=>`<div class="row"><${data?'button':'div'} class="in" ${data}><span>${esc(a)}${sub?`<small>${esc(sub)}</small>`:''}</span><span>${b}</span></${data?'button':'div'}></div>`;
@@ -96,14 +102,20 @@ function draw(){
   const wk=[...Array(7)].map((_,k)=>`<i class="${S.days.includes(plus(t,k-6))?'y':''}"></i>`).join('');
   $('ava').innerHTML=logo(L.logo);
   $('gift').innerHTML=`<svg style="width:34px;height:34px;flex:none" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="var(--ac)"/>${claimed?'<path d="M-20 1L-6 15 21-13" fill="none" stroke="var(--on)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M-24-12H24V-1H-24ZM-20 4H-3V25H-20ZM3 4H20V25H3ZM0-13C-22-14-16-33-6-27-2-24 0-18 0-13 0-18 2-24 6-27 16-33 22-14 0-13Z" fill="var(--on)"/>'}</svg><span>${claimed?`<b>${leftToday>=0?`${peso(leftToday)} left for today`:`${peso(-leftToday)} over for today`}</b><span class="soft">${run} day${run>1?'s':''} in a row</span><span class="week">${wk}</span>`:`<b>Your daily welcome is here</b><span class="soft">Tap to see today’s spending allowance</span>`}</span>`;
-  const ICO=[[/gcash|maya|pay/i,'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>','#0a66d8'],[/cash|wallet/i,'<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>','#248a3d'],[/./,'<path d="M4 9l8-5 8 5H4M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>','']],PAL=['#c93400','#5856d6','#b25000','#0071a4'];let pi=0;
-  $('wal').innerHTML=Object.entries(S.wallets).map(([id,w])=>{const k=ICO.find(x=>x[0].test(w.name))||ICO[2];return `<button data-w="${esc(id)}"><span class="ic" style="--c:${k[2]||PAL[pi++%4]}"><svg viewBox="0 0 24 24">${k[1]}</svg></span><b class="${n(w.amount)<0?'neg':''}">${peso(w.amount)}</b><span>${esc(w.name)}</span></button>`}).join('')||'<p class="soft">No wallets yet.</p>';
+  $('wal').innerHTML=Object.entries(S.wallets).map(([id,w])=>`<button data-w="${esc(id)}">${wicon(w)}<b class="${n(w.amount)<0?'neg':''}">${peso(w.amount)}</b><span>${esc(w.name)}</span></button>`).join('')||'<p class="soft">No wallets yet.</p>';
   const soon=near.filter(i=>i.kind==='bill'&&!i.done&&i.due&&i.due<=plus(t,10)).sort((a,b)=>a.due.localeCompare(b.due));
   $('soon').innerHTML=soon.map(row).join('')||none('Nothing due in the next 10 days.');
   const sp=near.filter(i=>i.kind==='spend'&&i.date===t);
   $('spent').innerHTML=sp.map(row).join('')||none('Nothing spent yet today.');
   const loose=total(due,i=>!i.to?.startsWith('d:')&&!i.to?.startsWith('g:')),debt=total(Object.values(S.debts));
   $('owe').innerHTML=`<div class="pad"><p class="big">${peso(loose+debt)}</p><p class="soft">everything you owe right now</p></div>`+line('Unpaid bills this payday',peso(loose))+Object.values(S.debts).map(d=>line(d.name,peso(d.amount),d.note)).join('');
+  // Transactions
+  const all=txs();$('recent').innerHTML=all.slice(0,5).map(txrow).join('')||none('Payments and spending will show here.');$('more').hidden=!all.length;
+  if(txw&&txw!=='-'&&!S.wallets[txw])txw='';
+  $('chips').innerHTML=[['','All'],...Object.entries(S.wallets).map(([k,w])=>[k,w.name]),...(all.some(i=>!S.wallets[i.from])?[['-','Not set']]:[])].map(([k,l])=>`<button data-f="${esc(k)}" aria-pressed="${k===txw}">${esc(l)}</button>`).join('');
+  const fl=all.filter(i=>!txw||(txw==='-'?!S.wallets[i.from]:i.from===txw)),dy={};fl.forEach(i=>(dy[i.day]=dy[i.day]||[]).push(i));
+  $('txsum').innerHTML=`<div><span class="soft">Money out</span><b>${peso(total(fl,i=>i.kind!=='income'))}</b></div><div><span class="soft">Money in</span><b>${peso(total(fl,i=>i.kind==='income'))}</b></div>`;
+  $('txlist').innerHTML=Object.entries(dy).map(([k,l])=>`<h3>${!k?'Earlier, no date':k===t?'Today':k===plus(t,-1)?'Yesterday':nice(k)}</h3><div class="card">${l.map(txrow).join('')}</div>`).join('')||`<div class="card" style="margin-top:16px">${none('Nothing from this wallet yet.')}</div>`;
   // Month
   shown=monthItems(month);const mi=shown;
   $('mon').textContent=D(month+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -132,7 +144,7 @@ function draw(){
 }
 const sums=(inc,out,mi)=>[['Income',inc],['Going out',out],inc?['Left',inc-out]:['To pay',total(mi,i=>i.kind==='bill'&&!i.done)]];
 function go(t){tab=t;for(const e of document.querySelectorAll('.tab'))e.hidden=e.id!=='t-'+t;for(const b of document.querySelectorAll('[data-t]'))b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);bar()}
-const bar=()=>{$('top').textContent=tab==='month'?$('mon').textContent:{today:'Today',plan:'Plan',me:'Settings'}[tab];$('top').classList.toggle('on',scrollY>52)};
+const bar=()=>{$('top').textContent=tab==='month'?$('mon').textContent:{today:'Today',plan:'Plan',me:'Settings',tx:'Transactions'}[tab];$('top').classList.toggle('on',scrollY>52)};
 addEventListener('scroll',bar,{passive:true});
 if(navigator.standalone)document.documentElement.classList.add('sa');
 
@@ -146,12 +158,13 @@ function store(){
 function change(f,msg){const before=JSON.stringify(S);f();store();draw();if(msg)toast(msg,before)}
 let tt;function toast(m,before){$('toast').hidden=false;$('toast').firstChild.textContent=m;$('toast').lastChild.hidden=!before;last=before;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 $('toast').lastChild.onclick=()=>{$('toast').hidden=true;if(last){S=JSON.parse(last);store();draw()}};
+// nb: remember the wallet but leave its balance alone
 function money(i,k){
-  const w=S.wallets[i.from];if(w)w.amount=r2(n(w.amount)+k*(i.kind==='income'?1:-1)*n(i.amount));
+  const w=!i.nb&&S.wallets[i.from];if(w)w.amount=r2(n(w.amount)+k*(i.kind==='income'?1:-1)*n(i.amount));
   const d=i.hit&&S.debts[i.hit];if(d)d.amount=r2(Math.max(0,n(d.amount)-k*n(i.amount)));
 }
 function put(id,next){const o=S.items[id];if(o?.done&&!o.gone)money(o,-1);const{id:_,...x}=next;if(x.done&&!x.gone)money(x,1);S.items[id]=x}
-const mark=(i,from=S.from)=>({...i,done:true,from,hit:i.to?.startsWith('d:')?i.to.slice(2):''});
+const mark=(i,from=S.from)=>({...i,done:true,from,on:i.on||Date.now(),paid:i.paid||i.date||today(),hit:i.to?.startsWith('d:')?i.to.slice(2):''});
 
 // Sheets
 function ask(title,fields,ok,del,extra=''){
@@ -178,11 +191,13 @@ function item(i,isNew){
   const sp=i.kind==='spend',f=sp?[{...AMT,v:i.amount},{k:'cat',l:'Category',t:'cat',v:CAT[i.cat]?i.cat:i.cat?'Other':'Food'},{k:'what',l:'What for',v:i.name===i.cat?'':i.name},{k:'date',l:'Date',t:'date',v:i.date}]:[{...NAME,v:i.name},{...AMT,v:i.amount},{k:'payday',l:'Payday week',t:'date',v:i.payday}];
   if(i.kind==='bill')f.push({k:'due',l:'Due date',t:'date',v:i.due},{k:'to',l:'Also counts for',o:tos(),v:i.to});
   if(sp||i.done||(isNew&&i.kind==='income'))f.push({k:'from',l:i.kind==='income'?'Goes into':'Paid from',o:froms(),v:i.done?i.from:S.from});
+  if(!sp&&i.done)f.push({k:'paid',l:i.kind==='income'?'Received on':'Paid on',t:'date',v:i.paid||''});
   if(!sp)f.push({k:'note',l:'Note',v:i.note});
   const id=i.id||newId(),al=i.kind==='bill'&&!isNew&&i.due&&!window.claude?.use;
   ask(isNew?{spend:'Add spending',income:'Add income',bill:'Add bill'}[i.kind]:sp?'Edit spending':'Edit '+i.kind,f,v=>{
     if(sp){v.name=v.what||v.cat;delete v.what}
     let x={...i,...v};x.payday=friday(v.date||v.payday);
+    if(i.done&&!i.from&&v.from)x.nb=true;if(sp)x.paid=v.date;
     if(x.done||(isNew&&i.kind!=='bill'))x=mark(x,v.from);
     if(isNew&&!sp)month=x.payday.slice(0,7);
     change(()=>{if(v.from!==undefined&&isNew)S.from=v.from;put(id,x)},'Saved')},
@@ -193,7 +208,8 @@ const wk=()=>{const f=friday(today());return f.slice(0,7)===month||tab!=='month'
 function simple(kind,id,title){
   const set=S[kind],o=set[id]||{},goal=kind==='goals';
   ask(id?title:'Add '+title.toLowerCase(),[{...NAME,v:o.name},{...AMT,l:goal?'Target':kind==='debts'?'Still owed':'Amount now',v:id?o.amount:'',opt:goal,neg:kind==='wallets'},...(kind==='debts'?[{k:'note',l:'Note',v:o.note}]:[])],v=>change(()=>S[kind][id||newId()]={...o,...v},'Saved'),id?()=>change(()=>delete S[kind][id],'Deleted'):null,
-  id&&kind!=='wallets'?`<button type="button" class="wide" id="payIn">${goal?'Add savings':'Record a payment'}</button>`:'');
+  id&&kind==='wallets'?'<button type="button" class="wide alt" id="seeTx">See transactions</button>':id?`<button type="button" class="wide" id="payIn">${goal?'Add savings':'Record a payment'}</button>`:'');
+  if($('seeTx'))$('seeTx').onclick=()=>{$('dlg').close();txw=id;go('tx');draw()};
   if($('payIn'))$('payIn').onclick=()=>ask(goal?'Add savings':'Record a payment',[AMT,{k:'from',l:'From',o:froms(),v:S.from},{k:'note',l:'Note'}],v=>change(()=>put(newId(),mark({kind:'bill',name:o.name,payday:friday(today()),due:today(),to:(goal?'g:':'d:')+id,amount:v.amount,note:v.note},v.from)),'Saved'));
 }
 function tpl(id){
@@ -203,17 +219,29 @@ function tpl(id){
 }
 const add={spend:()=>item({kind:'spend',date:today()},1),bill:()=>item({kind:'bill',payday:wk()},1),income:()=>item({kind:'income',payday:wk()},1),goal:()=>simple('goals','','Goal'),debt:()=>simple('debts','','Debt'),tpl:()=>tpl('')};
 $('plus').onclick=()=>{ask('Add',[],null,null,'<div id="kinds"><button type="button" class="wide" data-add="spend">Spending</button><button type="button" class="wide alt" data-add="bill">Bill</button><button type="button" class="wide alt" data-add="income">Income</button></div>')};
-const find=id=>{const tm=friday(today()).slice(0,7);for(const m of [month,tm,shift(tm,-1),shift(tm,1)]){const i=monthItems(m).find(x=>x.id===id);if(i)return i}};
+// Tapping a circle asks which wallet; tapping a filled one changes it
+let paying=null,txw='';
+function payFrom(i){
+  paying=i;const inc=i.kind==='income',old=i.done&&!S.wallets[i.from];
+  ask(inc?'Received into':'Paid from',[],null,null,`<p class="payh"><b>${peso(i.amount)}</b><span>${esc(i.name)}</span></p><div class="card">${Object.entries(S.wallets).map(([id,w])=>{const low=!inc&&!i.done&&n(w.amount)<n(i.amount);return `<div class="row">${wicon(w)}<button type="button" class="in" data-p="${esc(id)}" aria-pressed="${i.done&&i.from===id}"><span>${esc(w.name)}<small class="${low?'neg':''}">${peso(w.amount)}${low?' · not enough':''}</small></span><span class="pk">${i.done&&i.from===id?check:''}</span></button></div>`}).join('')}</div><div class="card" style="margin-top:14px"><label for="nb"><span style="flex:1">${inc?'Add it to':'Take it from'} the wallet balance</span><input type="checkbox" id="nb" class="tog" ${old||i.nb?'':'checked'}></label></div><p class="soft" style="padding:8px 16px 0">Turn this off if you already typed in your new balance.</p><button type="button" class="wide alt ${i.done?'neg':''}" data-p="">${i.done?(inc?'Mark as not received':'Mark as not paid'):'I’ll choose the wallet later'}</button>`);
+}
+function choose(w){
+  const i=paying,nb=!$('nb').checked,inc=i.kind==='income',verb=inc?'received':'paid';$('dlg').close();
+  if(!w&&i.done)return change(()=>put(i.id,{...i,done:false,from:'',hit:'',nb:false,on:0,paid:''}),`${i.name}: not ${verb} yet`);
+  change(()=>{put(i.id,{...mark(i,w),nb});if(w)S.from=w},`${i.name} ${verb}${w?(inc?' into ':' from ')+S.wallets[w].name:''}`);
+}
+const find=id=>{const tm=friday(today()).slice(0,7);for(const m of [month,tm,shift(tm,-1),shift(tm,1)]){const i=monthItems(m).find(x=>x.id===id);if(i)return i}const i=S.items[id];if(i&&!i.gone)return{...i,id}};
 document.addEventListener('click',e=>{
   if(!ready)return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.t)go(d.t);else if(d.add)add[d.add]();
+  if(d.t){if(d.t==='tx'){txw='';draw()}go(d.t)}else if(d.add)add[d.add]();
   else if('w'in d)simple('wallets',d.w,'Wallet');else if(d.g)simple('goals',d.g,'Goal');else if(d.d)simple('debts',d.d,'Debt');else if(d.b)tpl(d.b);
   else if(d.c)change(()=>S.look.color=d.c);else if(d.l)change(()=>S.look.logo=d.l);else if(d.v){const k=b.parentNode.dataset.s;change(()=>S.look[k]=d.v);if(k==='hello'&&d.v==='on')hello(1)}
   else if(d.cat){$('f_cat').value=d.cat;for(const x of $('cg').children)x.setAttribute('aria-pressed',x===b)}
   else if(d.e||d.k){const id=d.e||d.k,i=find(id);if(!i)return;
     if(d.e)return item(i);
     if(i.kind==='spend')return item(i);
-    change(()=>put(id,i.done?{...i,done:false,from:'',hit:''}:mark(i)),i.done?`${i.name}: not paid yet`:`${i.name} ${i.kind==='income'?'received':'paid'}${S.wallets[S.from]?(i.kind==='income'?' into ':' from ')+S.wallets[S.from].name:''}`)}
+    payFrom(i)}
+  else if('p'in d)choose(d.p);else if(d.f!==undefined){txw=d.f;draw()}
 });
 // Swipe a row left for Edit and Delete
 const SW=156;let sw=null,open=null,ate=false;

@@ -98,6 +98,7 @@ button.tick+.in::after,.ic+.in::after{display:none!important}
  <h3>Wallets<button class="txt" data-w="">Add</button></h3><div id="wal"></div>
  <h3>Due soon</h3><div class="card" id="soon"></div>
  <h3>Spent today<button class="txt" data-add="spend">Add</button></h3><div class="card" id="spent"></div>
+ <h3>Transactions<button class="txt" data-t="tx" id="more">See all</button></h3><div class="card" id="recent"></div>
  <h3>What I owe</h3><div class="card" id="owe"></div>
 </section>
 <style>
@@ -114,6 +115,17 @@ button.tick+.in::after,.ic+.in::after{display:none!important}
 .full{display:block;width:min(200px,52%);margin:20px auto 6px;border-radius:44px}
 .set{display:flex;align-items:center;gap:14px;width:100%;padding:7px 16px;min-height:52px;text-align:left}.set+.set{border-top:.5px solid var(--line)}.set span:nth-child(2){flex:1}
 </style>
+<style>
+.back{display:flex;align-items:center;gap:2px;color:var(--tint);margin:6px 0 -14px -4px}.back svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}#chips button{flex:none;padding:0 17px;min-height:44px;border-radius:22px;background:var(--card);font-size:15px}#chips [aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600}
+.plus{color:light-dark(#1d7a34,#4cd471)!important}.payh{text-align:center;padding:6px 0 18px}.payh b{display:block;font:700 34px/1.1 var(--num)}.payh span{color:var(--soft)}
+.pk{width:20px;color:var(--tint)!important}.pk svg{width:20px}[data-p].in::after{display:none!important}
+input.tog{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:31px;min-height:31px;border-radius:16px;background:var(--chev);position:relative;transition:background .2s}input.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:transform .2s}input.tog:checked{background:#248a3d}input.tog:checked::after{transform:translateX(21px)}
+</style>
+<section class="tab" id="t-tx" hidden>
+ <button class="back" data-t="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Today</button>
+ <div class="nav"><h1>Transactions</h1></div><div id="chips" role="group" aria-label="Wallet"></div><div class="card sum" id="txsum" style="grid-template-columns:1fr 1fr"></div><div id="txlist"></div>
+</section>
 <section class="tab" id="t-month" hidden>
  <div class="nav"><h1 id="mon"></h1><div class="arr"><button id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
  <div class="card sum" id="sum"></div><div id="cats"></div><div id="list"></div><button class="wide alt" id="pic">Save month as a picture</button>
