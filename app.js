@@ -54,7 +54,7 @@ function theme(){
   e.style.setProperty('--hue',h);
   const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),lum=.2126*c[0]+.7152*c[1]+.0722*c[2];
   e.style.setProperty('--on',lum>.3?'#000':'#fff');
-  e.dataset.font=L.font;if(L.mode!=='auto')e.dataset.theme=L.mode;else if(theme.set)delete e.dataset.theme;theme.set=L.mode!=='auto';
+  e.style.setProperty('--z',{s:.8,m:.9,l:1,xl:1.15}[L.size]||.9);e.dataset.font=L.font;if(L.mode!=='auto')e.dataset.theme=L.mode;else if(theme.set)delete e.dataset.theme;theme.set=L.mode!=='auto';
   document.body.classList.toggle('fx',L.fx==='on');
   document.title=`${L.name} Budget Tracker`;
 }
@@ -134,12 +134,12 @@ function draw(){
   $('tpls').innerHTML=Object.entries(S.bills).sort((a,b)=>(a[1].weekly?0:n(a[1].day))-(b[1].weekly?0:n(b[1].day))).map(([id,b])=>line(b.name,peso(b.amount),(b.weekly?'Every Friday':n(b.day)>30?'Month-end':'Every month, day '+n(b.day))+(n(b.early)?', set aside a week early':''),`data-b="${esc(id)}"`)).join('')||none('No repeating bills yet.');
   $('sal').innerHTML=`<span class="in"><span>Friday salary<small>${n(S.pay.extra)?`plus ${peso(S.pay.extra)} around day ${n(S.pay.extraDay)}`:'Tap to edit'}</small></span><span>${peso(S.pay.salary)}</span></span>`;
   // Style
-  $('me').innerHTML=logo(L.logo)+`<span><b style="font-size:21px;font-weight:600">${esc(L.name)}</b><br><span class="soft">Change your name</span></span>`;
+  $('me').innerHTML=logo(L.logo)+`<span><b style="font-size:calc(21px*var(--z));font-weight:600">${esc(L.name)}</b><br><span class="soft">Change your name</span></span>`;
   const C=['#0a66d8','#0b7a75','#c2255c','#d9480f','#6b4e9b','#a07800','#3a3a3c'],own=!C.includes(L.color);
   $('cols').innerHTML=C.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c===L.color}"></button>`).join('')+`<input type="color" id="own" aria-label="Pick your own colour" value="${esc(L.color)}">`;
   $('logos').innerHTML=Object.keys(LOGO).map(k=>`<button class="logo" data-l="${k}" aria-label="Logo ${k}" aria-pressed="${k===L.logo}">${logo(k)}</button>`).join('');
-  const seg={font:[['system','Standard'],['round','Rounded'],['serif','Serif']],hello:[['on','On'],['off','Off']],mode:[['auto','Auto'],['light','Light'],['dark','Dark']],fx:[['on','On'],['off','Off']]};
-  document.querySelectorAll('.seg').forEach(e=>{const k=e.dataset.s;e.innerHTML=seg[k].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(L[k]||'on')===v}">${t}</button>`).join('')});
+  const seg={size:[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra']],font:[['system','Standard'],['round','Rounded'],['serif','Serif']],hello:[['on','On'],['off','Off']],mode:[['auto','Auto'],['light','Light'],['dark','Dark']],fx:[['on','On'],['off','Off']]};
+  document.querySelectorAll('.seg').forEach(e=>{const k=e.dataset.s;e.innerHTML=seg[k].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(L[k]||(k==='size'?'m':'on'))===v}">${t}</button>`).join('')});
   $('where').textContent=db?'Saved privately in your Claude account.':'Saved only on this phone. Back up before you change phones or delete the app.';
 }
 const sums=(inc,out,mi)=>[['Income',inc],['Going out',out],inc?['Left',inc-out]:['To pay',total(mi,i=>i.kind==='bill'&&!i.done)]];
