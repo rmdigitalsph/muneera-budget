@@ -190,14 +190,14 @@ const tos=()=>[['','Nothing else'],...Object.entries(S.goals).map(([k,g])=>['g:'
 function item(i,isNew){
   const sp=i.kind==='spend',f=sp?[{...AMT,v:i.amount},{k:'cat',l:'Category',t:'cat',v:CAT[i.cat]?i.cat:i.cat?'Other':'Food'},{k:'what',l:'What for',v:i.name===i.cat?'':i.name},{k:'date',l:'Date',t:'date',v:i.date}]:[{...NAME,v:i.name},{...AMT,v:i.amount},{k:'payday',l:'Payday week',t:'date',v:i.payday}];
   if(i.kind==='bill')f.push({k:'due',l:'Due date',t:'date',v:i.due},{k:'to',l:'Also counts for',o:tos(),v:i.to});
-  if(sp||i.done||(isNew&&i.kind==='income'))f.push({k:'from',l:i.kind==='income'?'Goes into':'Paid from',o:froms(),v:i.done?i.from:S.from});
+  if(sp||i.done||(isNew&&i.kind==='income'))f.push({k:'from',l:i.kind==='income'?'Goes into':'Paid from',o:i.done&&i.from&&!S.wallets[i.from]?[[i.from,'Choose a wallet'],...froms()]:froms(),v:i.done?i.from:S.from});
   if(!sp&&i.done)f.push({k:'paid',l:i.kind==='income'?'Received on':'Paid on',t:'date',v:i.paid||''});
   if(!sp)f.push({k:'note',l:'Note',v:i.note});
   const id=i.id||newId(),al=i.kind==='bill'&&!isNew&&i.due&&!window.claude?.use;
   ask(isNew?{spend:'Add spending',income:'Add income',bill:'Add bill'}[i.kind]:sp?'Edit spending':'Edit '+i.kind,f,v=>{
     if(sp){v.name=v.what||v.cat;delete v.what}
     let x={...i,...v};x.payday=friday(v.date||v.payday);
-    if(i.done&&!i.from&&v.from)x.nb=true;if(sp)x.paid=v.date;
+    if(i.done&&v.from!==(i.from||''))x.nb=false;if(sp)x.paid=v.date;
     if(x.done||(isNew&&i.kind!=='bill'))x=mark(x,v.from);
     if(isNew&&!sp)month=x.payday.slice(0,7);
     change(()=>{if(v.from!==undefined&&isNew)S.from=v.from;put(id,x)},'Saved')},
@@ -205,9 +205,11 @@ function item(i,isNew){
   if(al)$('al').onclick=()=>calendar(i);
 }
 const wk=()=>{const f=friday(today());return f.slice(0,7)===month||tab!=='month'?f:fridays(month)[0]};
+// A wallet added again under the same name gets its old id back, so its past payments reconnect.
+function walletId(name){const k=name.trim().toLowerCase(),old=Object.keys(S.lost||{}).find(i=>S.lost[i].toLowerCase()===k&&!S.wallets[i]),slug=k.replace(/[^a-z0-9]/g,'');return old||(slug&&!S.wallets[slug]?slug:newId())}
 function simple(kind,id,title){
   const set=S[kind],o=set[id]||{},goal=kind==='goals';
-  ask(id?title:'Add '+title.toLowerCase(),[{...NAME,v:o.name},{...AMT,l:goal?'Target':kind==='debts'?'Still owed':'Amount now',v:id?o.amount:'',opt:goal,neg:kind==='wallets'},...(kind==='debts'?[{k:'note',l:'Note',v:o.note}]:[])],v=>change(()=>S[kind][id||newId()]={...o,...v},'Saved'),id?()=>change(()=>delete S[kind][id],'Deleted'):null,
+  ask(id?title:'Add '+title.toLowerCase(),[{...NAME,v:o.name},{...AMT,l:goal?'Target':kind==='debts'?'Still owed':'Amount now',v:id?o.amount:'',opt:goal,neg:kind==='wallets'},...(kind==='debts'?[{k:'note',l:'Note',v:o.note}]:[])],v=>change(()=>S[kind][id||(kind==='wallets'?walletId(v.name):newId())]={...o,...v},'Saved'),!id?null:kind==='wallets'?()=>ask(`Delete ${o.name}?`,[],null,()=>change(()=>{S.lost={...S.lost,[id]:o.name};delete S.wallets[id];if(S.from===id)S.from=Object.keys(S.wallets)[0]||''},`${o.name} deleted`),`<p class="soft" style="padding:4px 12px;text-align:center">You won’t be able to pay from ${esc(o.name)} anymore. Your past payments stay in Transactions.</p>`):()=>change(()=>delete S[kind][id],'Deleted'),
   id&&kind==='wallets'?'<button type="button" class="wide alt" id="seeTx">See transactions</button>':id?`<button type="button" class="wide" id="payIn">${goal?'Add savings':'Record a payment'}</button>`:'');
   if($('seeTx'))$('seeTx').onclick=()=>{$('dlg').close();txw=id;go('tx');draw()};
   if($('payIn'))$('payIn').onclick=()=>ask(goal?'Add savings':'Record a payment',[AMT,{k:'from',l:'From',o:froms(),v:S.from},{k:'note',l:'Note'}],v=>change(()=>put(newId(),mark({kind:'bill',name:o.name,payday:friday(today()),due:today(),to:(goal?'g:':'d:')+id,amount:v.amount,note:v.note},v.from)),'Saved'));
