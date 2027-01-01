@@ -285,7 +285,7 @@ async function give(name,type,data){
 $('exp').onclick=async()=>{const s=JSON.stringify(S);if(!window.claude?.use)return give('my-budget-backup.json','application/json',s);try{await navigator.clipboard.writeText(s);toast('Backup copied. Paste it into Notes to keep it.')}catch{toast('Couldn’t copy the backup.')}};
 function restore(s){let x;try{x=JSON.parse(s)}catch{}
   if(!x||!['wallets','bills','items'].every(k=>x[k]&&typeof x[k]==='object'))return toast('That isn’t a budget backup, so nothing changed.');
-  const f=fresh();change(()=>{S={...f,...x,look:{...f.look,...x.look},pay:{...f.pay,...x.pay}};if(!x.look?.brand)delete S.look.brand;brand()},'Your budget is restored')}
+  const f=fresh();const mine=S.lock,empty=!ready;ready=true;change(()=>{S={...f,...x,lock:mine||x.lock,look:{...f.look,...x.look},pay:{...f.pay,...x.pay}};if(!x.look?.brand)delete S.look.brand;brand()},'Your budget is restored');if(!S.lock)delete S.lock;if(empty){last='';$('toast').hidden=true;locked=false;gate().then(()=>toast('Your budget is restored'))}}
 const imp=()=>{ask('Restore a backup',[{k:'text',l:'Paste your backup here',t:'area'}],v=>restore(v.text),null,'<label class="card" style="margin-top:14px"><span>Or pick the file</span><input type="file" id="file" accept=".json,application/json"></label>');$('file').onchange=async e=>{const f=e.target.files[0];if(f){const s=await f.text();$('dlg').close();restore(s)}}};
 $('imp').onclick=imp;
 function calendar(i){
@@ -320,6 +320,65 @@ function hello(force){
     Promise.race([document.fonts?.load?.('60px Signature',nm).catch(()=>{}),new Promise(z=>setTimeout(z,700))]).then(()=>{void e.offsetWidth;e.classList.add('play');setTimeout(bye,calm?1200:2500)})});
 }
 $('hello').onclick=()=>bye();
+// Passcode: covers the app on this device. Only a salted hash is kept, never the code itself.
+let locked=false,away=0,typed=null;
+const LK='reen-tries',enc=b=>btoa(String.fromCharCode(...new Uint8Array(b))),wait=ms=>new Promise(z=>setTimeout(z,ms));
+async function digest(code,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);return enc(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:250000,salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0))},k,256))}
+const page=(t,p,b)=>{$('lT').textContent=t;$('lP').textContent=p;$('lB').innerHTML=b};
+const press=(ids)=>new Promise(ok=>ids.forEach(i=>$(i).onclick=()=>ok(i)));
+// Resolves to six digits, or to '' when the bottom-left link is used
+function enter(t,p,link=''){
+  let v='';page(t,p,`<div id="dots">${'<i></i>'.repeat(6)}</div><div id="keys">${[1,2,3,4,5,6,7,8,9].map(k=>`<button type="button" data-n="${k}">${k}</button>`).join('')}<button type="button" class="x txt" data-n="link" ${link?'':'style="visibility:hidden"'}>${link}</button><button type="button" data-n="0">0</button><button type="button" class="x txt" data-n="del" aria-label="Delete digit">Delete</button></div>`);
+  return new Promise(ok=>{typed=k=>{if(k==='link'){typed=null;return ok('')}if(k==='del')v=v.slice(0,-1);else if(v.length<6)v+=k;[...$('dots').children].forEach((d,i)=>d.classList.toggle('y',i<v.length));if(v.length===6){typed=null;setTimeout(()=>ok(v),120)}}});
+}
+$('lB').addEventListener('click',e=>{const k=e.target.closest('[data-n]')?.dataset.n;if(k&&typed)typed(k)});
+addEventListener('keydown',e=>{if(!locked||!typed)return;if(/^\d$/.test(e.key)){e.preventDefault();typed(e.key)}else if(e.key==='Backspace'){e.preventDefault();typed('del')}});
+$('lock').addEventListener('cancel',e=>e.preventDefault());
+const shake=()=>{const d=$('lB');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
+async function create(change){
+  let note='Choose 6 digits that only you know.';
+  for(;;){
+    const one=await enter(change?'New passcode':'Create a passcode',note,change?'Cancel':'');if(!one)return false;
+    if(/^(\d)\1+$/.test(one)||'01234567890 09876543210'.includes(one)){note='That one is too easy to guess. Try another.';shake();continue}
+    if(await enter('Enter it again','Type the same 6 digits.')!==one){note='Those didn’t match. Start again.';shake();continue}
+    page('One moment…','','');
+    const abc='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rec=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>abc[x%abc.length]).join(''),salt=enc(crypto.getRandomValues(new Uint8Array(16)));
+    S.lock={s:salt,h:await digest(one,salt),r:await digest(rec,salt)};store();try{localStorage.removeItem(LK)}catch{}
+    const shown=rec.match(/.{4}/g).join('-');
+    page('Save your recovery code','If you forget your passcode, this is the only way back in. Keep it somewhere safe.',`<div id="rec">${shown}</div><button type="button" class="wide alt" id="rc">Copy code</button><br><button type="button" class="wide" id="rd">I saved it</button>`);
+    while(await press(['rc','rd'])==='rc'){try{await navigator.clipboard.writeText('Reen recovery code: '+shown);$('rc').textContent='Copied'}catch{$('rc').textContent='Press and hold the code to copy'}}
+    return true;
+  }
+}
+async function askCode(link='Forgot?'){
+  let note='Enter your passcode';
+  for(;;){
+    let T={n:0,u:0};try{T=JSON.parse(localStorage.getItem(LK))||T}catch{}
+    while(T.u>Date.now()){page('Too many tries',`Try again in ${Math.ceil((T.u-Date.now())/1000)} seconds.`,'');await wait(1000)}
+    const code=await enter('Reen is locked',note,link);
+    if(!code){
+      if(link!=='Forgot?')return false;
+      page('Recovery code','Type the code you saved when you made your passcode.','<input id="ri" aria-label="Recovery code" autocomplete="off" autocapitalize="characters" spellcheck="false"><br><button type="button" class="wide" id="rg">Continue</button><br><button type="button" class="wide alt" id="rb">Back</button>');
+      if(await press(['rg','rb'])==='rb')continue;
+      const x=$('ri').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(await digest(x,S.lock.s)===S.lock.r)return create();
+      note='That recovery code isn’t right.';
+    }else{
+      if(await digest(code,S.lock.s)===S.lock.h){try{localStorage.removeItem(LK)}catch{}return true}
+      note='Wrong passcode. Try again.';
+    }
+    T.n++;if(T.n>=5)T.u=Date.now()+Math.min(3600,30*2**(T.n-5))*1000;try{localStorage.setItem(LK,JSON.stringify(T))}catch{}shake();
+  }
+}
+async function gate(job){
+  if(locked||db)return;locked=true;if(!$('lock').open)$('lock').showModal();$('lock').focus();
+  await (job?job():S.lock?askCode():create());
+  $('lock').close();locked=false;away=0;
+}
+// A device with no budget on it shows only this, never the app
+function stranger(){locked=true;$('lock').showModal();page('This is a private tracker','There is no budget saved on this device, so there is nothing to see here.','<button type="button" class="wide alt" id="own1">I’m the owner, restore my backup</button>');$('own1').onclick=imp}
+$('lkNow').onclick=()=>gate();
+$('lkNew').onclick=async()=>{let ok=false;await gate(async()=>{if(await askCode('Cancel'))ok=await create(true)});if(ok)toast('Your passcode is changed')};
 // A link can carry entries after "#in=" (never sent to a server). Nothing is saved until she taps Save.
 // Steps: pay {id,n,a,w,d} marks a planned bill or salary; spend/income {n,a,w,d,c} adds one; set {w,a} types in a wallet balance.
 function inbox(has){
@@ -345,11 +404,12 @@ function inbox(has){
 }
 // Another tab may have saved something newer
 function reload(){if(db||!ready||$('dlg').open)return;try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch{}draw()}
-addEventListener('hashchange',()=>{if(ready&&!db&&location.hash.startsWith('#in=')){let s;try{s=localStorage.getItem(KEY)}catch{}inbox(!!s)}});
+addEventListener('hashchange',()=>{if(ready&&!locked&&!db&&location.hash.startsWith('#in=')){let s;try{s=localStorage.getItem(KEY)}catch{}inbox(!!s)}});
 addEventListener('storage',e=>{if(e.key===KEY)reload()});
 async function start(){
   go('today');
   if(window.claude?.use){
+    $('sec').hidden=true;
     const slow=setTimeout(()=>{if(!ready)$('per').textContent='Taking a while to load. Check your connection.'},10000);
     try{db=await window.claude.use('db')}catch{}
     if(!db){clearTimeout(slow);$('per').textContent='Sign in to Claude to open your budget.';return}
@@ -358,10 +418,14 @@ async function start(){
   }
   let s=null;try{s=localStorage.getItem(KEY);if(s)S=JSON.parse(s);navigator.storage?.persist?.()}catch{}
   if(s&&!S.look.brand){brand();store()}
-  ready=true;draw();if(inbox(!!s))s=s||'-';else{const hi=hello();if(!s)await hi}
-  if(!s)ask('Welcome',[{...NAME,l:'Your name',v:'Reen'}],v=>change(()=>S.look.name=v.name.slice(0,20)),null,'<img class="full" src="logo.jpg" alt="Reen Budget Tracker"><button type="button" class="wide alt" id="first">I have a backup to restore</button>'),$('first').onclick=imp;
-  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker'in navigator&&location.protocol==='https:'){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&locked&&S.lock&&!$('rec'))location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  if(!s){inboxEmpty();return}
+  await gate();
+  ready=true;draw();if(!inbox(true))hello();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){reload();draw();if(ready&&!$('dlg').open)hello()}});
+function inboxEmpty(){stranger();inbox(false)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!locked)away=Date.now();return}
+  if(!ready)return;if(!locked){reload();draw()}
+  if(away&&Date.now()-away>3e5&&S.lock)gate().then(()=>{if(!$('dlg').open&&!inbox(true))hello()});else if(!locked&&!$('dlg').open)hello()});
 start();
 }
