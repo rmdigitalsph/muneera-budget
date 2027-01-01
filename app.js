@@ -320,6 +320,33 @@ function hello(force){
     Promise.race([document.fonts?.load?.('60px Signature',nm).catch(()=>{}),new Promise(z=>setTimeout(z,700))]).then(()=>{void e.offsetWidth;e.classList.add('play');setTimeout(bye,calm?1200:2500)})});
 }
 $('hello').onclick=()=>bye();
+// A link can carry entries after "#in=" (never sent to a server). Nothing is saved until she taps Save.
+// Steps: pay {id,n,a,w,d} marks a planned bill or salary; spend/income {n,a,w,d,c} adds one; set {w,a} types in a wallet balance.
+function inbox(has){
+  const m=location.hash.match(/^#in=([\w-]+)$/);if(!m)return false;
+  history.replaceState(null,'',location.pathname);let p;
+  try{p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}
+  const wal=k=>S.wallets[k]?k:Object.keys(S.wallets).find(i=>S.wallets[i].name.toLowerCase()===String(k).toLowerCase())||'',day=/^\d{4}-\d\d-\d\d$/;
+  const ok=p&&typeof p.k==='string'&&Array.isArray(p.s)&&p.s.length&&p.s.length<40&&p.s.every(x=>['pay','spend','income','set'].includes(x.t)&&typeof x.a==='number'&&isFinite(x.a)&&(x.t==='set'||(x.a>0&&day.test(x.d))));
+  const say=(t,x)=>{ask(t,[],null,null,`<p class="soft" style="padding:6px 12px 14px;text-align:center">${x}</p>`);return true};
+  if(!has)return say('Open this in Safari','Your budget isn’t in this browser, so nothing was added. Open the link in Safari, where your numbers are.');
+  if(!ok)return say('That link didn’t work','Nothing was added. Ask for a new one.');
+  if((S.seen||[]).includes(p.k))return say('Already added','These entries are already in Reen, so nothing was added twice.');
+  const miss=p.s.find(x=>!wal(x.w));if(miss)return say(`No ${esc(miss.w)} wallet`,'Add that wallet first, then open the link again. Nothing was added.');
+  const line=x=>{const W=S.wallets[wal(x.w)],inc=x.t==='income'||/_(salary|extra)$/.test(x.id||'');return `<div class="row">${x.t==='set'?wicon(W):inc?INC:x.t==='spend'?icon(x.c):BILL}<div class="in"><span>${esc(x.t==='set'?W.name+' balance':x.n)}<small>${x.t==='set'?'Set to match your bank':(inc?'Into ':'From ')+esc(W.name)+' · '+nice(x.d)}</small></span><span class="${inc?'plus':''}">${x.t==='set'?'':inc?'+':'−'}${peso(x.a)}</span></div></div>`};
+  ask('Add to Reen?',[],()=>change(()=>{
+    for(const x of [...p.s].sort((a,b)=>(a.t==='set')-(b.t==='set'))){const k=wal(x.w);
+      if(x.t==='set'){S.wallets[k].amount=x.a;continue}
+      const i=x.t==='pay'?find(x.id):null,base=i||{kind:x.t==='spend'?'spend':x.t==='income'||/_(salary|extra)$/.test(x.id||'')?'income':'bill',name:String(x.n),payday:friday(x.d)};
+      const y={...base,amount:x.a,nb:false,paid:x.d,on:Date.now()};if(x.t==='spend'){y.date=x.d;y.cat=CAT[x.c]?x.c:'Other'}
+      put(i?i.id:newId(),mark(y,k))}
+    S.seen=[...(S.seen||[]),p.k].slice(-60)},'Added to Reen'),null,`<div class="card">${p.s.map(line).join('')}</div><p class="soft" style="padding:10px 16px 0">Check the list, then tap Save.</p>`);
+  return true;
+}
+// Another tab may have saved something newer
+function reload(){if(db||!ready||$('dlg').open)return;try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch{}draw()}
+addEventListener('hashchange',()=>{if(ready&&!db&&location.hash.startsWith('#in=')){let s;try{s=localStorage.getItem(KEY)}catch{}inbox(!!s)}});
+addEventListener('storage',e=>{if(e.key===KEY)reload()});
 async function start(){
   go('today');
   if(window.claude?.use){
@@ -331,11 +358,10 @@ async function start(){
   }
   let s=null;try{s=localStorage.getItem(KEY);if(s)S=JSON.parse(s);navigator.storage?.persist?.()}catch{}
   if(s&&!S.look.brand){brand();store()}
-  ready=true;draw();const hi=hello();
-  if(!s)await hi;
+  ready=true;draw();if(inbox(!!s))s=s||'-';else{const hi=hello();if(!s)await hi}
   if(!s)ask('Welcome',[{...NAME,l:'Your name',v:'Reen'}],v=>change(()=>S.look.name=v.name.slice(0,20)),null,'<img class="full" src="logo.jpg" alt="Reen Budget Tracker"><button type="button" class="wide alt" id="first">I have a backup to restore</button>'),$('first').onclick=imp;
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();if(ready&&!$('dlg').open)hello()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){reload();draw();if(ready&&!$('dlg').open)hello()}});
 start();
 }
