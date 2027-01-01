@@ -8,14 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Reen">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f8eef0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1c0e14" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="reen-180.png"><link rel="icon" href="reen-192.png">
 <link rel="preload" href="signature.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Signature;src:url(signature.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--soft:light-dark(#6a6a70,#98989f);--line:light-dark(#3c3c4333,#54545899);--fill:light-dark(#7676801f,#7676803d);--chev:light-dark(#c4c4c7,#5a5a5f);--red:light-dark(#d70015,#ff6961);--z:.9;--hue:#0a66d8;--ac:var(--hue);--on:#fff;
+:root{color-scheme:light dark;--bg:light-dark(color-mix(in srgb,var(--hue) 7%,#fdfbfa),color-mix(in srgb,var(--hue) 9%,#0d0a0c));--card:light-dark(#fff,color-mix(in srgb,var(--hue) 11%,#1b181a));--ink:light-dark(#2b1f27,#fbf3f6);--soft:light-dark(#705f69,#b3a3ac);--line:light-dark(#3c3c4333,#54545899);--fill:light-dark(#7676801f,#7676803d);--chev:light-dark(#c4c4c7,#5a5a5f);--red:light-dark(#d70015,#ff6961);--z:.9;--hue:#b83b6a;--ac:var(--hue);--on:#fff;
 --tint:light-dark(color-mix(in srgb,var(--hue),#000 6%),color-mix(in srgb,var(--hue),#fff 42%));
---face:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,sans-serif;--num:ui-rounded,"SF Pro Rounded",var(--face);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+--face:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,sans-serif;--head:ui-serif,"New York",Georgia,serif;--num:ui-rounded,"SF Pro Rounded",var(--face);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-font=round]{--face:ui-rounded,"SF Pro Rounded",Nunito,-apple-system,sans-serif}
 :root[data-font=serif]{--face:ui-serif,"New York",Georgia,serif;--num:var(--face)}
@@ -44,6 +44,15 @@ h3 button{font-weight:400;font-size:calc(17px*var(--z));min-height:32px}
 #week .sum{padding:0 0 14px}#bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:calc(13px*var(--z));color:var(--soft)}
 #bars div{display:grid;gap:6px}#bars .b{height:84px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line)}#bars .b i{width:11px;border-radius:4px 4px 0 0;background:var(--ac)}#bars .b i.o{background:light-dark(#e8590c,#ff922b)}#bars .now{color:var(--ink);font-weight:700}
 .key{display:flex;gap:16px;margin-top:12px;font-size:calc(14px*var(--z));color:var(--soft)}.key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--ac);margin-right:6px}.key .o::before{background:light-dark(#e8590c,#ff922b)}
+h1:not(.sig),h3{font-family:var(--head);font-weight:600;letter-spacing:-.01em}h3 button{font-family:var(--face)}
+#hero{position:relative;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--ac),#fff 9%),var(--ac) 45%,color-mix(in srgb,var(--ac),#5b3a8c 58%))}
+#hero .sw1{position:absolute;right:-14px;top:34px;width:230px;fill:none;stroke:var(--on);stroke-width:1.3;stroke-linecap:round;opacity:.3;pointer-events:none}#hero>:not(.sw1){position:relative}
+#bars .b i{background:light-dark(#64a086,#8cc4a9)!important}#bars .b i.o{background:light-dark(var(--ac),color-mix(in srgb,var(--ac),#fff 35%))!important}
+.key span::before{background:light-dark(#64a086,#8cc4a9)!important}.key .o::before{background:light-dark(var(--ac),color-mix(in srgb,var(--ac),#fff 35%))!important}
+#say{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:0 8px 0 18px;border-radius:28px;background:var(--card);text-align:left;color:var(--soft)}#say span{flex:1}#say i{width:40px;height:40px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center}#say svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gau{display:block;width:min(250px,76%);margin:0 auto}.two.q{text-align:center;grid-template-columns:1fr 1fr;padding-top:10px}.two.q span{color:var(--soft)}
+.lim{display:block;height:6px;border-radius:6px;background:var(--fill);overflow:hidden;margin-top:7px}.lim i{display:block;height:100%;border-radius:6px;background:var(--c)}
+.in>span:only-child:only-child{flex:1;color:inherit}dialog textarea:focus-visible{outline:0}
 </style></head><body>
 <style>
 #strip{position:fixed;z-index:4;inset:0 0 auto;height:0}.sa #strip{height:var(--st);background:var(--ac)}
@@ -56,10 +65,12 @@ h3 button{font-weight:400;font-size:calc(17px*var(--z));min-height:32px}
 #gift>span{flex:1}#gift b{display:block;font-weight:600}
 .tile{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;color:#fff}.tile svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .week{display:flex;gap:5px;margin-top:6px}.week i{width:9px;height:9px;border-radius:50%;background:var(--fill)}.week i.y{background:var(--ac)}
-#wal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#wal button{background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c),#000 26%));color:#fff;border-radius:20px;padding:13px 15px 14px;text-align:left;display:grid;align-content:space-between;min-height:104px}
-#wal .wn{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:calc(16px*var(--z))}#wal .ic{color:#fff;background:#ffffff2b}
-#wal b{font:700 calc(clamp(21px,6.4vw,26px)*var(--z))/1.1 var(--num);letter-spacing:-.02em}#wal small{font-size:calc(13px*var(--z));font-weight:600}
+#wal{display:block}
+#wal button{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;height:calc(70px + 42px*var(--z));margin-top:calc(-34px*var(--z));padding:calc(15px*var(--z)) 18px 0;border-radius:24px;text-align:left;color:var(--t,#fff);background:linear-gradient(120deg,var(--c) 40%,var(--d));box-shadow:0 -5px 16px #0000002e,inset 0 1px 0 #ffffff3d}
+#wal button:first-child{margin-top:0}
+#wal .wn{flex:1;font-weight:700;font-size:calc(21px*var(--z));line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}#wal .wb{text-align:right}
+#wal b{display:block;font:700 calc(20px*var(--z))/1.2 var(--num);letter-spacing:-.02em}#wal small{display:block;font-size:calc(13px*var(--z));font-weight:500;letter-spacing:0;margin-top:2px}
+#wal .ic{color:inherit;background:#ffffff26}
 .row{display:flex;align-items:center;padding-left:16px;position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .row>.tick,.row>.in{transform:translateX(var(--x,0));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .swipe{position:absolute;inset:0 0 0 auto;width:156px;display:flex;transform:translateX(calc(156px + var(--x,0px)));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -100,10 +111,11 @@ button.tick+.in::after,.ic+.in::after{display:none!important}
 <main id="app">
 <section class="tab" id="t-today">
  <div class="nav"><div><p class="soft" id="day"></p><h1 class="sig" id="who">Reen</h1></div><button id="ava" data-t="me" aria-label="Settings"></button></div>
- <div id="hero"><div class="top"><span id="hi"></span><button id="eye" aria-label="Hide amounts"></button></div><p id="tot">–</p>
+ <div id="hero"><svg class="sw1" viewBox="0 0 230 90" aria-hidden="true"><path d="M4 74C52 20 104 8 132 22c22 12 6 40-14 32-22-10 12-50 52-50 26 0 44 10 58 24"/><path d="M58 86c44-22 104-26 170-8"/></svg><div class="top"><span id="hi"></span><button id="eye" aria-label="Hide amounts"></button></div><p id="tot">–</p>
   <span class="meter" role="img" id="ring"><i></i></span>
   <div class="two"><div><span id="per">Loading…</span><b id="safe"></b></div><div><span>For bills</span><b id="held"></b></div></div></div>
  <div class="card" style="margin-top:12px"><button class="go" id="gift"></button></div>
+ <button id="say"><span>Lunch 150 GCash…</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 3L8 19ZM14 6.500l3.500 3.500"/></svg></i></button>
  <h3>Wallets<button class="txt" data-w="">Add</button></h3><div id="wal"></div>
  <h3>This payday week</h3><div class="card pad" id="week"></div>
  <h3>Due soon</h3><div class="card" id="soon"></div>
@@ -138,7 +150,7 @@ input.tog{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:31
 </section>
 <section class="tab" id="t-month" hidden>
  <div class="nav"><h1 id="mon"></h1><div class="arr"><button id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
- <div class="card sum" id="sum"></div><div id="cats"></div><div id="list"></div><button class="wide alt" id="pic">Save month as a picture</button>
+ <div class="card sum" id="sum"></div><div id="bud"></div><div id="cats"></div><div id="list"></div><button class="wide alt" id="pic">Save month as a picture</button>
 </section>
 <section class="tab" id="t-plan" hidden>
  <div class="nav"><h1>Plan</h1></div><div id="goals"></div>

@@ -1,6 +1,7 @@
 {
+let veil=false;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const n=v=>Number(v)||0,r2=v=>Math.round(v*100)/100,peso=v=>S.look.hide?'₱••••':(v<0?'−':'')+'₱'+Math.abs(n(v)).toLocaleString('en-PH',{maximumFractionDigits:0});
+const n=v=>Number(v)||0,r2=v=>Math.round(v*100)/100,peso=v=>veil?'₱••••':(v<0?'−':'')+'₱'+Math.abs(n(v)).toLocaleString('en-PH',{maximumFractionDigits:0});
 // Dates are plain local YYYY-MM-DD strings
 const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -11,7 +12,7 @@ const shift=(m,k)=>{const d=D(m+'-01');d.setMonth(d.getMonth()+k);return iso(d).
 const fridays=m=>{const r=[];let f=friday(m+'-01');if(f<m+'-01')f=plus(f,7);for(;f.slice(0,7)===m;f=plus(f,7))r.push(f);return r};
 const newId=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const fresh=()=>({v:1,look:{name:'Reen',color:'#0a66d8',font:'system',mode:'auto',fx:'on',logo:'reen',brand:1},pay:{start:today().slice(0,7),salary:0,extra:0,extraDay:23},wallets:{cash:{name:'Cash',amount:0}},bills:{},items:{},goals:{},debts:{},days:[],from:'cash'});
+const fresh=()=>({v:1,look:{name:'Reen',color:'#b83b6a',font:'system',mode:'auto',fx:'on',logo:'reen',brand:1,rose:1},pay:{start:today().slice(0,7),salary:0,extra:0,extraDay:23},wallets:{cash:{name:'Cash',amount:0}},bills:{},items:{},goals:{},debts:{},days:[],from:'cash'});
 let S=fresh(),db=null,ready=false,tab='today',month=today().slice(0,7),shown=[],act=null,last='';
 const KEY='my-budget';
 
@@ -48,9 +49,9 @@ const LOGO={reen:'',letter:'',
 const logo=k=>k==='reen'?'<img src="reen-192.png" alt="">':`<svg viewBox="-50 -50 100 100" aria-hidden="true"><rect x="-50" y="-50" width="100" height="100" fill="var(--ac)"/>${k==='letter'||!LOGO[k]?`<text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="var(--on)">${esc((S.look.name||'M')[0].toUpperCase())}</text>`:LOGO[k]||LOGO.wallet}</svg>`;
 
 // One-time switch to the Reen name and logo, only where the old defaults were never changed.
-function brand(){const L=S.look;if(L.brand)return;L.brand=1;if(L.name==='Muneera')L.name='Reen';if(L.logo==='letter')L.logo='reen'}
+function brand(){const L=S.look;if(!L.rose){L.rose=1;if(L.color==='#0a66d8')L.color='#b83b6a'}if(L.brand)return;L.brand=1;if(L.name==='Muneera')L.name='Reen';if(L.logo==='letter')L.logo='reen'}
 function theme(){
-  const L=S.look,e=document.documentElement,h=/^#[0-9a-f]{6}$/i.test(L.color)?L.color:'#0a66d8';
+  const L=S.look,e=document.documentElement,h=/^#[0-9a-f]{6}$/i.test(L.color)?L.color:'#b83b6a';
   e.style.setProperty('--hue',h);
   const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),lum=.2126*c[0]+.7152*c[1]+.0722*c[2];
   e.style.setProperty('--on',lum>.3?'#000':'#fff');
@@ -70,7 +71,9 @@ const CAT={
 const icon=c=>{const k=CAT[c]||CAT.Other;return `<span class="ic" style="--c:${k[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg></span>`};
 const ICO=[[/gcash|maya|pay/i,'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>','#0a66d8'],[/cash|wallet/i,'<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>','#248a3d'],[/./,'<path d="M4 9l8-5 8 5H4M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>','']],PAL=['#c93400','#5856d6','#b25000','#0071a4'];
 const wicon=w=>{const k=ICO.find(x=>x[0].test(w.name))||ICO[2],b=Object.values(S.wallets).filter(x=>(ICO.find(y=>y[0].test(x.name))||ICO[2])===ICO[2]);return `<span class="ic" style="--c:${k[2]||PAL[Math.max(0,b.indexOf(w))%4]}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg></span>`};
-const wcol=w=>{const m=[[/bdo/i,'#14418f'],[/maribank|seabank/i,'#c2410c'],[/gcash/i,'#0a66d8'],[/maya/i,'#13733f'],[/bpi/i,'#9b1c1c'],[/cash|wallet/i,'#1f7a3a']].find(x=>x[0].test(w.name));return m?m[1]:PAL[Math.max(0,Object.values(S.wallets).indexOf(w))%4]};
+// Each bank's own colours: card, darker end, text, and the line under the name
+const SKIN=[[/bdo/i,'#0a2f86','#061d57','#fff','Bank'],[/maribank|seabank/i,'#d84a0b','#b33505','#fff','Bank'],[/gcash/i,'#0a62e0','#0747ad','#fff','E-wallet'],[/maya/i,'#101512','#1f3a2b','#7df0ae','E-wallet'],[/bpi/i,'#a3182b','#74101e','#fff','Bank'],[/rcbc/i,'#0070b8','#004f86','#fff','Bank'],[/metro/i,'#1646a8','#0d2e74','#fff','Bank'],[/union/i,'#c65300','#983e00','#fff','Bank'],[/east ?west/i,'#5a2c86','#3d1b60','#fff','Bank'],[/land ?bank/i,'#1b7a3d','#0f5528','#fff','Bank'],[/gotyme/i,'#0b6b7a','#07454f','#fff','Bank'],[/shopee/i,'#cf3f1f','#a32d13','#fff','E-wallet'],[/cash|wallet/i,'#2c7a55','#1b573b','#fff','Cash on hand']];
+const skin=w=>{const m=SKIN.find(x=>x[0].test(w.name));if(m)return m.slice(1);const o=Object.values(S.wallets).filter(x=>!SKIN.some(y=>y[0].test(x.name)));return[...[['#8a4f8f','#643667'],['#a8456c','#7c2d4d'],['#7a5c2e','#57401d'],['#35757c','#235157']][Math.max(0,o.indexOf(w))%4],'#fff','Wallet']};
 const BILL='<span class="ic" style="--c:#5b6470"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>',INC='<span class="ic" style="--c:#248a3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>';
 const txs=()=>Object.entries(S.items).filter(([,i])=>i.done&&!i.gone).map(([id,i])=>({...i,id,day:i.paid||i.date||''})).sort((a,b)=>b.day.localeCompare(a.day)||n(b.on)-n(a.on));
 const txrow=i=>{const w=S.wallets[i.from]?.name;return `<div class="row">${i.kind==='spend'?icon(i.cat):i.kind==='income'?INC:BILL}<button class="in" data-e="${esc(i.id)}"><span><span class="nm">${esc(i.name)}</span><small>${w?(i.kind==='income'?'Into ':'From ')+esc(w):'Wallet not set, tap to add'}</small></span><span class="${i.kind==='income'?'plus':''}">${i.kind==='income'?'+':'−'}${peso(i.amount)}</span></button></div>`};
@@ -85,8 +88,9 @@ function row(i){
 const line=(a,b,sub,data='')=>`<div class="row"><${data?'button':'div'} class="in" ${data}><span>${esc(a)}${sub?`<small>${esc(sub)}</small>`:''}</span><span>${b}</span></${data?'button':'div'}></div>`;
 const none=t=>`<p class="pad soft">${t}</p>`;
 
-function draw(){
-  if(!ready)return;theme();
+function draw(){if(!ready)return;veil=!!S.look.hide;try{paint()}finally{veil=false}}
+function paint(){
+  theme();
   const t=today(),cur=friday(t),next=plus(cur,7),tm=cur.slice(0,7),L=S.look;
   const near=[...monthItems(shift(tm,-1)),...monthItems(tm),...monthItems(shift(tm,1))];
   const due=near.filter(i=>i.kind==='bill'&&!i.done&&i.payday<=cur),have=total(Object.values(S.wallets)),safe=have-total(due),days=Math.max(1,gap(t,next));
@@ -107,7 +111,7 @@ function draw(){
   const wk=[...Array(7)].map((_,k)=>`<i class="${S.days.includes(plus(t,k-6))?'y':''}"></i>`).join('');
   $('ava').innerHTML=logo(L.logo);
   $('gift').innerHTML=`<svg style="width:34px;height:34px;flex:none" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="var(--ac)"/>${claimed?'<path d="M-20 1L-6 15 21-13" fill="none" stroke="var(--on)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M-24-12H24V-1H-24ZM-20 4H-3V25H-20ZM3 4H20V25H3ZM0-13C-22-14-16-33-6-27-2-24 0-18 0-13 0-18 2-24 6-27 16-33 22-14 0-13Z" fill="var(--on)"/>'}</svg><span>${claimed?`<b>${leftToday>=0?`${peso(leftToday)} left for today`:`${peso(-leftToday)} over for today`}</b><span class="soft">${run} day${run>1?'s':''} in a row</span><span class="week">${wk}</span>`:`<b>Your daily welcome is here</b><span class="soft">Tap to see today’s spending allowance</span>`}</span>`;
-  $('wal').innerHTML=Object.entries(S.wallets).map(([id,w])=>`<button data-w="${esc(id)}" style="--c:${wcol(w)}"><span class="wn"><span>${esc(w.name)}</span>${wicon(w)}</span><span><b>${peso(w.amount)}</b>${n(w.amount)<0&&!L.hide?'<br><small>Below zero, tap to fix</small>':''}</span></button>`).join('')||'<p class="soft">No wallets yet.</p>';
+  $('wal').innerHTML=Object.entries(S.wallets).map(([id,w])=>{const[c,d,t,k]=skin(w);return `<button data-w="${esc(id)}" style="--c:${c};--d:${d};--t:${t}">${wicon(w)}<span class="wn">${esc(w.name)}<small>${k}</small></span><span class="wb"><b>${peso(w.amount)}</b><small>${n(w.amount)<0&&!L.hide?'Below zero, tap to fix':'Balance'}</small></span></button>`}).join('')||'<p class="soft">No wallets yet.</p>';
   const soon=near.filter(i=>i.kind==='bill'&&!i.done&&i.due&&i.due<=plus(t,10)).sort((a,b)=>a.due.localeCompare(b.due));
   $('soon').innerHTML=soon.map(row).join('')||none('Nothing due in the next 10 days.');
   const sp=near.filter(i=>i.kind==='spend'&&i.date===t);
@@ -130,6 +134,9 @@ function draw(){
   const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
   const ct=cl.reduce((s,c)=>s+c[1],0);let at=0;const arc=2*Math.PI*38;
   $('cats').innerHTML=cl.length&&ct>0?`<h3>Spending</h3><div class="card"><svg class="don" viewBox="-50 -50 100 100" role="img" aria-label="Spending by category">${cl.map(([c,v])=>{const f=v/ct*arc,g=cl.length>1?1.2:0,s=`<circle r="38" fill="none" stroke="${(CAT[c]||CAT.Other)[0]}" stroke-width="13" stroke-dasharray="${Math.max(.6,f-g)} ${arc}" stroke-dashoffset="${-at}" transform="rotate(-90)"/>`;at+=f;return s}).join('')}<text y="3" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${peso(ct)}</text><text y="14" text-anchor="middle" font-size="7.5" fill="var(--soft)">spent</text></svg>${cl.map(([c,v])=>`<div class="row">${icon(c)}<div class="in"><span>${esc(c)}<small>${Math.round(v/ct*100)}%</small></span><span>${peso(v)}</span></div></div>`).join('')}</div>`:'';
+  const lim=S.limits||{},cap=n(lim.all),fr=fridays(month),end=plus(fr[fr.length-1],6),nowM=month===tm,left=cap-ct,dl=Math.max(1,gap(t,end)+1),pc=cap?ct/cap:0,GA=Math.PI*40,lc=Object.keys(CAT).filter(c=>n(lim[c]));
+  $('bud').innerHTML=`<h3>Spending budget${cap||lc.length?'<button class="txt" id="setB">Edit</button>':''}</h3>`+(cap||lc.length?`<div class="card">${cap?`<div class="pad"><svg class="gau" viewBox="-50 -46 100 54" role="img" aria-label="${Math.round(pc*100)}% of the budget spent"><path d="M-40 0A40 40 0 0 1 40 0" fill="none" stroke="var(--fill)" stroke-width="10" stroke-linecap="round"/>${pc>0?`<path d="M-40 0A40 40 0 0 1 40 0" fill="none" stroke="${pc>1?'var(--red)':'var(--ac)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${Math.min(1,pc)*GA} 999"/>`:''}<text y="-9" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">${Math.round(pc*100)}%</text><text y="2" text-anchor="middle" font-size="6.500" fill="var(--soft)">spent of ${peso(cap)}</text></svg><div class="two q"><div><span>${left<0?'Over budget':'Left'}</span><b class="${left<0?'neg':''}">${peso(Math.abs(left))}</b></div><div><span>${nowM?'Per day':'Spent'}</span><b>${peso(nowM?Math.max(0,left)/dl:ct)}</b></div></div></div>`:''}${lc.map(c=>{const v=cats[c]||0,o=v>lim[c];return `<div class="row">${icon(c)}<div class="in"><span>${c}<small class="${o?'neg':''}">${peso(v)} of ${peso(lim[c])}${o?' · over':''}</small><span class="lim"><i style="--c:${o?'var(--red)':CAT[c][0]};width:${Math.min(100,v/lim[c]*100)}%"></i></span></span></div></div>`}).join('')}</div>`:`<button class="card pad go" id="setB" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left"><span style="flex:1"><b style="font-weight:600">Set a monthly budget</b><br><span class="soft">See how much you can still spend each day</span></span></button>`);
+  $('setB').onclick=()=>ask('Monthly budget',[{k:'all',l:'All spending',t:'num',v:lim.all||'',opt:1},...Object.keys(CAT).map(c=>({k:c,l:c,t:'num',v:lim[c]||'',opt:1}))],v=>change(()=>S.limits=Object.fromEntries(Object.entries(v).filter(x=>x[1]>0)),'Budget saved'),null,'<p class="soft" style="padding:10px 16px 0">Only everyday spending counts here, not your bills. Leave a box empty for no limit.</p>');
   let acc=0;
   $('list').innerHTML=fridays(month).map(f=>{const l=mi.filter(i=>i.payday===f);if(!l.length)return'';const a=total(l,i=>i.kind==='income'),x=a-total(l,i=>i.kind!=='income');acc+=x;
     return `<h3>${nice(f)} payday</h3><div class="card">${l.map(row).join('')}<div class="foot">${a?`<span class="${x<0?'neg':''}">${x<0?'Short':'Left'} <b>${peso(Math.abs(x))}</b></span><span class="soft">With earlier weeks ${peso(acc)}</span>`:`<span>Still to pay <b>${peso(total(l,i=>i.kind==='bill'&&!i.done))}</b></span>`}</div></div>`}).join('')||none('Nothing here yet for this month.');
@@ -140,7 +147,7 @@ function draw(){
   $('sal').innerHTML=`<span class="in"><span>Friday salary<small>${n(S.pay.extra)?`plus ${peso(S.pay.extra)} around day ${n(S.pay.extraDay)}`:'Tap to edit'}</small></span><span>${peso(S.pay.salary)}</span></span>`;
   // Style
   $('me').innerHTML=logo(L.logo)+`<span><b style="font-size:calc(21px*var(--z));font-weight:600">${esc(L.name)}</b><br><span class="soft">Change your name</span></span>`;
-  const C=['#0a66d8','#0b7a75','#c2255c','#d9480f','#6b4e9b','#a07800','#3a3a3c'],own=!C.includes(L.color);
+  const C=['#b83b6a','#0a66d8','#0b7a75','#c2255c','#d9480f','#6b4e9b','#a07800','#3a3a3c'],own=!C.includes(L.color);
   $('cols').innerHTML=C.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c===L.color}"></button>`).join('')+`<input type="color" id="own" aria-label="Pick your own colour" value="${esc(L.color)}">`;
   $('logos').innerHTML=Object.keys(LOGO).map(k=>`<button class="logo" data-l="${k}" aria-label="Logo ${k}" aria-pressed="${k===L.logo}">${logo(k)}</button>`).join('');
   const seg={size:[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra']],font:[['system','Standard'],['round','Rounded'],['serif','Serif']],hello:[['on','On'],['off','Off']],mode:[['auto','Auto'],['light','Light'],['dark','Dark']],fx:[['on','On'],['off','Off']]};
@@ -173,7 +180,7 @@ const mark=(i,from=S.from)=>({...i,done:true,from,on:i.on||Date.now(),paid:i.pai
 
 // Sheets
 function ask(title,fields,ok,del,extra=''){
-  act={fields,ok};$('dT').textContent=title;$('dE').textContent='';$('dS').hidden=!ok;
+  act={fields,ok};$('dT').textContent=title;$('dE').textContent='';$('dS').hidden=!ok;$('dS').disabled=false;$('dS').style.opacity=1;
   $('dF').hidden=!fields.length;
   $('dF').innerHTML=fields.map(f=>f.t==='cat'?`<input type="hidden" id="f_${f.k}" value="${esc(f.v)}"><div id="cg" role="group" aria-label="Category">${Object.keys(CAT).map(c=>`<button type="button" data-cat="${c}" aria-pressed="${c===f.v}">${icon(c)}${c}</button>`).join('')}</div>`:`<label for="f_${f.k}">${f.t==='area'?`<textarea id="f_${f.k}" placeholder="${esc(f.l)}"></textarea>`:`<span>${esc(f.l)}</span>`+(f.o?`<select id="f_${f.k}">${f.o.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(f.v??'')?'selected':''}>${esc(t)}</option>`).join('')}</select>`:`<input id="f_${f.k}" type="${f.t==='num'?'text':f.t||'text'}" ${f.t==='num'?'inputmode="decimal" placeholder="0"':''} value="${esc(f.v??'')}" autocomplete="off">`)}</label>`).join('');
   $('dX').innerHTML=extra+(del?'<button type="button" class="wide alt neg" id="dD">Delete</button>':'');
@@ -224,9 +231,39 @@ function tpl(id){
   ask(id?'Repeating bill':'Add repeating bill',[{...NAME,v:t.name},{...AMT,v:t.amount},{k:'weekly',l:'How often',o:[['','Every month'],['1','Every Friday']],v:t.weekly?'1':''},{k:'day',l:'Due day (31 = end)',t:'num',v:t.day||1},{k:'early',l:'Pay from',o:[[0,'Payday before due'],[1,'One payday earlier']],v:n(t.early)},{k:'to',l:'Also counts for',o:tos(),v:t.to},{k:'note',l:'Note',v:t.note}],v=>{
     v.weekly=!!v.weekly;v.early=+v.early;v.day=Math.min(31,Math.max(1,Math.round(v.day)));change(()=>S.bills[id||newId()]={...t,...v},'Saved')},id?()=>change(()=>delete S.bills[id],'Deleted'):null);
 }
-const add={spend:()=>item({kind:'spend',date:today()},1),bill:()=>item({kind:'bill',payday:wk()},1),income:()=>item({kind:'income',payday:wk()},1),goal:()=>simple('goals','','Goal'),debt:()=>simple('debts','','Debt'),tpl:()=>tpl('')};
+const add={quick:()=>quick(),spend:()=>item({kind:'spend',date:today()},1),bill:()=>item({kind:'bill',payday:wk()},1),income:()=>item({kind:'income',payday:wk()},1),goal:()=>simple('goals','','Goal'),debt:()=>simple('debts','','Debt'),tpl:()=>tpl('')};
 $('eye').onclick=()=>{S.look.hide=S.look.hide?0:1;store();draw()};
-$('plus').onclick=()=>{ask('Add',[],null,null,'<div id="kinds"><button type="button" class="wide" data-add="spend">Spending</button><button type="button" class="wide alt" data-add="bill">Bill</button><button type="button" class="wide alt" data-add="income">Income</button></div>')};
+// Quick log: "lunch 150 gcash, grab 89" becomes entries. Worked out on this phone, nothing is sent anywhere.
+const WORDS={Groceries:/grocer|palengke|market|sm\b|puregold|savemore|rice|bigas|ulam/,Transport:/grab|taxi|jeep|bus|fare|pamasahe|gas\b|gasolina|parking|toll|angkas|joyride|move ?it|tricycle/,Food:/lunch|dinner|breakfast|coffee|kape|snack|merienda|food|eat|ate\b|jollibee|mcdo|milk ?tea|pizza|restaurant|cake|almusal|hapunan|tanghalian|foodpanda/,Shopping:/shopee|lazada|shop|clothes|dress|shoes|bag\b|makeup|skincare|tiktok/,Family:/royce|school|baon|mama|momi|papa|mom\b|dad\b|kid|toy|diaper/,Health:/medicine|gamot|doctor|clinic|dentist|vitamin|pharmacy|mercury|watsons|hospital/,Fun:/movie|netflix|spotify|game|party|salon|nails|hair|spa\b|massage|gift|travel/};
+const BANKS=[[/\bg ?cash\b/,'GCash',/gcash/i],[/\bmari ?ban[kg]\b/,'Maribank',/maribank|seabank/i],[/\bbdo\b/,'BDO',/bdo/i],[/\b(pay)?maya\b/,'Maya',/maya/i],[/\bbpi\b/,'BPI',/bpi/i],[/\bcash\b/,'Cash',/^cash/i]];
+function parse(s){
+  const t0=today(),used=new Set(),tm=friday(t0).slice(0,7);
+  const bills=[shift(tm,-1),tm,shift(tm,1)].flatMap(monthItems).filter(i=>i.kind==='bill'&&!i.done&&i.due).sort((a,b)=>a.due.localeCompare(b.due));
+  return s.replace(/(\d),(?=\d{3}\b)/g,'$1').split(/[,;\n]+|(?<=\d\S*(?:\s+\S+){0,3})\s+(?:and|tapos|then|plus)\s+/i).map(x=>x.trim()).filter(Boolean).map(raw=>{
+    let x=' '+raw.toLowerCase()+' ',w='',day=t0;const o={raw};
+    for(const[id,W]of Object.entries(S.wallets)){const nm=W.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('(?<![\\w])'+nm+'(?![\\w])');if(re.test(x)){w=id;x=x.replace(re,' ');break}}
+    if(!w)for(const[re,nm,own]of BANKS)if(re.test(x)){w=Object.keys(S.wallets).find(k=>own.test(S.wallets[k].name))||'';if(!w)o.err=`Add a ${nm} wallet first`;x=x.replace(re,' ');break}
+    if(/\b(yesterday|kahapon)\b/.test(x)){day=plus(t0,-1);x=x.replace(/\b(yesterday|kahapon)\b/,' ')}
+    const ns=[...x.matchAll(/(?:₱|php ?|p(?=\d))?(\d+(?:\.\d+)?)( ?k\b)?( ?(?:pesos?|php)\b)?/g)],m=ns[ns.length-1];
+    let amt=0;if(m){amt=r2(+m[1]*(m[2]?1000:1));x=x.slice(0,m.index)+' '+x.slice(m.index+m[0].length)}
+    const inc=/\b(received|receive|income|salary|sweldo|got paid|client paid)\b/.test(x),paid=!inc&&/\b(paid|pay|bayad|nagbayad|binayaran)\b/.test(x);
+    const name=x.replace(/\b(paid|pay|bayad|nagbayad|binayaran|received|receive|spent|spend|bought|from|using|with|via|for|on|in|into|to|my|the|sa|ng|ko|i|of)\b/g,' ').replace(/[^\p{L}\p{N}&'’\- ]/gu,' ').replace(/\s+/g,' ').trim();
+    if(paid){const q=name.split(' ').filter(k=>k.length>2),score=b=>{const bw=b.name.toLowerCase().split(/[^\p{L}\p{N}]+/u);return q.filter(k=>bw.some(z=>z===k||(k.length>3&&z.startsWith(k)))).length},best=bills.filter(b=>!used.has(b.id)&&q.length&&score(b)===q.length)[0];if(best){used.add(best.id);o.bill=best;amt=amt||n(best.amount)}}
+    o.from=w||(S.wallets[S.from]?S.from:Object.keys(S.wallets)[0]||'');
+    if(!(amt>0))o.err=o.err||'Add the amount';
+    const cat=Object.keys(WORDS).find(c=>WORDS[c].test(name))||'Other',title=name?name[0].toUpperCase()+name.slice(1):inc?'Income':cat;
+    o.item=o.bill?{...o.bill,amount:amt,paid:day}:inc?{kind:'income',name:title,amount:amt,payday:friday(day),paid:day}:{kind:'spend',name:title,cat,amount:amt,date:day,paid:day,payday:friday(day)};
+    return o});
+}
+function quick(){
+  const box='<div id="qv"></div>';let got=[];
+  ask('What did you spend?',[{k:'text',l:'Lunch 150 GCash, Grab 89 cash',t:'area'}],()=>change(()=>{for(const o of got)put(o.bill?o.bill.id:newId(),mark({...o.item,nb:false},o.from))},got.length===1?`${got[0].item.name} added`:`${got.length} entries added`),null,box);
+  const look=()=>{got=parse($('f_text').value);$('dS').disabled=!got.length||got.some(o=>o.err);$('dS').style.opacity=$('dS').disabled?.4:1;
+    $('qv').innerHTML=got.length?`<div class="card" style="margin-top:14px">${got.map(o=>{const i=o.item,inc=i.kind==='income',W=S.wallets[o.from]?.name||'';return `<div class="row">${inc?INC:o.bill?BILL:icon(i.cat)}<div class="in"><span>${esc(i.name)}<small class="${o.err?'neg':''}">${o.err?esc(o.err):`${o.bill?'Marks this bill paid · ':inc?'':i.cat+' · '}${inc?'Into ':'From '}${esc(W)}${i.paid!==today()?' · '+nice(i.paid):''}`}</small></span><span class="${inc?'plus':''}">${i.amount?(inc?'+':'−')+peso(i.amount):''}</span></div></div>`}).join('')}</div><p class="soft" style="padding:10px 16px 0">Check the list, then tap Save.</p>`:'<p class="soft" style="padding:10px 16px 0">Type or use the microphone on your keyboard. Put a comma between entries. Say “paid” for a bill, like “paid internet 1500 BDO”.</p>'};
+  $('f_text').oninput=look;look();$('f_text').focus();
+}
+$('say').onclick=quick;
+$('plus').onclick=()=>{ask('Add',[],null,null,'<div id="kinds"><button type="button" class="wide" data-add="quick">Type it: lunch 150 GCash</button><button type="button" class="wide alt" data-add="spend">Spending</button><button type="button" class="wide alt" data-add="bill">Bill</button><button type="button" class="wide alt" data-add="income">Income</button></div>')};
 // Tapping a circle asks which wallet; tapping a filled one changes it
 let paying=null,txw='';
 function payFrom(i){
@@ -291,7 +328,7 @@ async function give(name,type,data){
 $('exp').onclick=async()=>{const s=JSON.stringify(S);if(!window.claude?.use)return give('my-budget-backup.json','application/json',s);try{await navigator.clipboard.writeText(s);toast('Backup copied. Paste it into Notes to keep it.')}catch{toast('Couldn’t copy the backup.')}};
 function restore(s){let x;try{x=JSON.parse(s)}catch{}
   if(!x||!['wallets','bills','items'].every(k=>x[k]&&typeof x[k]==='object'))return toast('That isn’t a budget backup, so nothing changed.');
-  const f=fresh();const mine=S.lock,empty=!ready;ready=true;change(()=>{S={...f,...x,lock:mine||x.lock,look:{...f.look,...x.look},pay:{...f.pay,...x.pay}};if(!x.look?.brand)delete S.look.brand;brand()},'Your budget is restored');if(!S.lock)delete S.lock;if(empty){last='';$('toast').hidden=true;locked=false;gate().then(()=>toast('Your budget is restored'))}}
+  const f=fresh();const mine=S.lock,empty=!ready;ready=true;change(()=>{S={...f,...x,lock:mine||x.lock,look:{...f.look,...x.look},pay:{...f.pay,...x.pay}};if(!x.look?.brand)delete S.look.brand;if(!x.look?.rose)delete S.look.rose;brand()},'Your budget is restored');if(!S.lock)delete S.lock;if(empty){last='';$('toast').hidden=true;locked=false;gate().then(()=>toast('Your budget is restored'))}}
 const imp=()=>{ask('Restore a backup',[{k:'text',l:'Paste your backup here',t:'area'}],v=>restore(v.text),null,'<label class="card" style="margin-top:14px"><span>Or pick the file</span><input type="file" id="file" accept=".json,application/json"></label>');$('file').onchange=async e=>{const f=e.target.files[0];if(f){const s=await f.text();$('dlg').close();restore(s)}}};
 $('imp').onclick=imp;
 function calendar(i){
@@ -423,7 +460,7 @@ async function start(){
     return;
   }
   let s=null;try{s=localStorage.getItem(KEY);if(s)S=JSON.parse(s);navigator.storage?.persist?.()}catch{}
-  if(s&&!S.look.brand){brand();store()}
+  if(s&&!(S.look.brand&&S.look.rose)){brand();store()}if(s)theme()
   if('serviceWorker'in navigator&&location.protocol==='https:'){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&locked&&S.lock&&!$('rec'))location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
   if(!s){inboxEmpty();return}
   await gate();
