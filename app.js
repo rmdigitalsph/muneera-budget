@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const n=v=>Number(v)||0,r2=v=>Math.round(v*100)/100,peso=v=>(v<0?'−':'')+'₱'+Math.abs(n(v)).toLocaleString('en-PH',{maximumFractionDigits:0});
+const n=v=>Number(v)||0,r2=v=>Math.round(v*100)/100,peso=v=>S.look.hide?'₱••••':(v<0?'−':'')+'₱'+Math.abs(n(v)).toLocaleString('en-PH',{maximumFractionDigits:0});
 // Dates are plain local YYYY-MM-DD strings
 const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -70,6 +70,7 @@ const CAT={
 const icon=c=>{const k=CAT[c]||CAT.Other;return `<span class="ic" style="--c:${k[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg></span>`};
 const ICO=[[/gcash|maya|pay/i,'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>','#0a66d8'],[/cash|wallet/i,'<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>','#248a3d'],[/./,'<path d="M4 9l8-5 8 5H4M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>','']],PAL=['#c93400','#5856d6','#b25000','#0071a4'];
 const wicon=w=>{const k=ICO.find(x=>x[0].test(w.name))||ICO[2],b=Object.values(S.wallets).filter(x=>(ICO.find(y=>y[0].test(x.name))||ICO[2])===ICO[2]);return `<span class="ic" style="--c:${k[2]||PAL[Math.max(0,b.indexOf(w))%4]}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg></span>`};
+const wcol=w=>{const m=[[/bdo/i,'#14418f'],[/maribank|seabank/i,'#c2410c'],[/gcash/i,'#0a66d8'],[/maya/i,'#13733f'],[/bpi/i,'#9b1c1c'],[/cash|wallet/i,'#1f7a3a']].find(x=>x[0].test(w.name));return m?m[1]:PAL[Math.max(0,Object.values(S.wallets).indexOf(w))%4]};
 const BILL='<span class="ic" style="--c:#5b6470"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>',INC='<span class="ic" style="--c:#248a3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>';
 const txs=()=>Object.entries(S.items).filter(([,i])=>i.done&&!i.gone).map(([id,i])=>({...i,id,day:i.paid||i.date||''})).sort((a,b)=>b.day.localeCompare(a.day)||n(b.on)-n(a.on));
 const txrow=i=>{const w=S.wallets[i.from]?.name;return `<div class="row">${i.kind==='spend'?icon(i.cat):i.kind==='income'?INC:BILL}<button class="in" data-e="${esc(i.id)}"><span><span class="nm">${esc(i.name)}</span><small>${w?(i.kind==='income'?'Into ':'From ')+esc(w):'Wallet not set, tap to add'}</small></span><span class="${i.kind==='income'?'plus':''}">${i.kind==='income'?'+':'−'}${peso(i.amount)}</span></button></div>`};
@@ -91,18 +92,22 @@ function draw(){
   const due=near.filter(i=>i.kind==='bill'&&!i.done&&i.payday<=cur),have=total(Object.values(S.wallets)),safe=have-total(due),days=Math.max(1,gap(t,next));
   const spentNow=total(near,i=>i.kind==='spend'&&i.date===t),perDay=Math.max(0,(safe+spentNow)/days),leftToday=perDay-spentNow;
   const h=new Date().getHours();
-  $('hi').textContent='Safe to spend';$('who').textContent=L.name;
+  $('hi').textContent='Total money';$('who').textContent=L.name;
   $('day').textContent=`Good ${h<12?'morning':h<18?'afternoon':'evening'} · ${D(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`;
-  const free=have>0?Math.max(0,Math.min(1,safe/have)):0,R=2*Math.PI*40;
-  $('ring').setAttribute('aria-label',`${Math.round(free*100)}% of your money is free to spend`);
-  $('ring').innerHTML=`<circle r="40" fill="none" stroke="var(--fill)" stroke-width="12"/>${free?`<circle r="40" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${free*R} ${R}" transform="rotate(-90)"/>`:''}<text y="4" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${Math.round(free*100)}%</text><text y="18" text-anchor="middle" font-size="13" fill="var(--soft)">free</text>`;
-  $('safe').textContent=peso(safe);
-  $('per').textContent=safe<0?`Short for bills due before ${nice(next)}`:`until ${nice(next)}`;
+  const held=total(due),free=have>0?Math.max(0,Math.min(1,safe/have)):0;
+  $('tot').textContent=peso(have);$('held').textContent=peso(held);$('safe').textContent=peso(Math.abs(safe));
+  $('per').textContent=safe<0?`Short before ${nice(next)}`:`Safe to spend`;
+  $('ring').setAttribute('aria-label',`${Math.round(free*100)}% of your money is free to spend`);$('ring').firstChild.style.width=free*100+'%';
+  $('eye').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12C5 7.500 8.300 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-5.800 6.500-9.500 6.500S5 16.500 2.500 12Z"/><circle cx="12" cy="12" r="3"/>${L.hide?'<path d="M4 20L20 4"/>':''}</svg>`;$('eye').setAttribute('aria-label',L.hide?'Show amounts':'Hide amounts');
+  // This payday week, Friday to Thursday: what really came in and went out
+  const moved=txs(),wd=[...Array(7)].map((_,k)=>{const d=plus(cur,k),l=moved.filter(i=>i.day===d);return{d,i:total(l,x=>x.kind==='income'),o:total(l,x=>x.kind!=='income')}}),top=Math.max(1,...wd.flatMap(x=>[x.i,x.o])),wi=wd.reduce((s,x)=>s+x.i,0),wo=wd.reduce((s,x)=>s+x.o,0);
+  const hi=v=>v?`height:${L.hide?50:Math.max(4,v/top*100)}%`:'display:none';
+  $('week').innerHTML=`<div class="sum">${[['In',wi],['Out',wo],['Left',wi-wo]].map(([k,v])=>`<div><span class="soft">${k}</span><b class="${v<0&&!L.hide?'neg':''}">${peso(v)}</b></div>`).join('')}</div><div id="bars">${wd.map(x=>`<div class="${x.d===t?'now':''}" role="img" aria-label="${nice(x.d)}: in ${peso(x.i)}, out ${peso(x.o)}"><span class="b"><i style="${hi(x.i)}"></i><i class="o" style="${hi(x.o)}"></i></span>${D(x.d).toLocaleDateString('en-US',{weekday:'short'})}</div>`).join('')}</div><div class="key"><span>Money in</span><span class="o">Money out</span></div>`;
   const claimed=S.days.includes(t);let run=0;for(let d=claimed?t:plus(t,-1);S.days.includes(d);d=plus(d,-1))run++;
   const wk=[...Array(7)].map((_,k)=>`<i class="${S.days.includes(plus(t,k-6))?'y':''}"></i>`).join('');
   $('ava').innerHTML=logo(L.logo);
   $('gift').innerHTML=`<svg style="width:34px;height:34px;flex:none" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="var(--ac)"/>${claimed?'<path d="M-20 1L-6 15 21-13" fill="none" stroke="var(--on)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M-24-12H24V-1H-24ZM-20 4H-3V25H-20ZM3 4H20V25H3ZM0-13C-22-14-16-33-6-27-2-24 0-18 0-13 0-18 2-24 6-27 16-33 22-14 0-13Z" fill="var(--on)"/>'}</svg><span>${claimed?`<b>${leftToday>=0?`${peso(leftToday)} left for today`:`${peso(-leftToday)} over for today`}</b><span class="soft">${run} day${run>1?'s':''} in a row</span><span class="week">${wk}</span>`:`<b>Your daily welcome is here</b><span class="soft">Tap to see today’s spending allowance</span>`}</span>`;
-  $('wal').innerHTML=Object.entries(S.wallets).map(([id,w])=>`<button data-w="${esc(id)}">${wicon(w)}<b class="${n(w.amount)<0?'neg':''}">${peso(w.amount)}</b><span>${esc(w.name)}</span></button>`).join('')||'<p class="soft">No wallets yet.</p>';
+  $('wal').innerHTML=Object.entries(S.wallets).map(([id,w])=>`<button data-w="${esc(id)}" style="--c:${wcol(w)}"><span class="wn"><span>${esc(w.name)}</span>${wicon(w)}</span><span><b>${peso(w.amount)}</b>${n(w.amount)<0&&!L.hide?'<br><small>Below zero, tap to fix</small>':''}</span></button>`).join('')||'<p class="soft">No wallets yet.</p>';
   const soon=near.filter(i=>i.kind==='bill'&&!i.done&&i.due&&i.due<=plus(t,10)).sort((a,b)=>a.due.localeCompare(b.due));
   $('soon').innerHTML=soon.map(row).join('')||none('Nothing due in the next 10 days.');
   const sp=near.filter(i=>i.kind==='spend'&&i.date===t);
@@ -220,6 +225,7 @@ function tpl(id){
     v.weekly=!!v.weekly;v.early=+v.early;v.day=Math.min(31,Math.max(1,Math.round(v.day)));change(()=>S.bills[id||newId()]={...t,...v},'Saved')},id?()=>change(()=>delete S.bills[id],'Deleted'):null);
 }
 const add={spend:()=>item({kind:'spend',date:today()},1),bill:()=>item({kind:'bill',payday:wk()},1),income:()=>item({kind:'income',payday:wk()},1),goal:()=>simple('goals','','Goal'),debt:()=>simple('debts','','Debt'),tpl:()=>tpl('')};
+$('eye').onclick=()=>{S.look.hide=S.look.hide?0:1;store();draw()};
 $('plus').onclick=()=>{ask('Add',[],null,null,'<div id="kinds"><button type="button" class="wide" data-add="spend">Spending</button><button type="button" class="wide alt" data-add="bill">Bill</button><button type="button" class="wide alt" data-add="income">Income</button></div>')};
 // Tapping a circle asks which wallet; tapping a filled one changes it
 let paying=null,txw='';

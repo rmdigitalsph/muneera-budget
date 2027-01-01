@@ -35,6 +35,15 @@ h3 button{font-weight:400;font-size:calc(17px*var(--z));min-height:32px}
 .card{background:var(--card);border-radius:22px;overflow:hidden}.pad{padding:16px}
 .big{font:700 calc(34px*var(--z))/1.12 var(--num);letter-spacing:-.02em}
 @media (prefers-reduced-motion:no-preference){.fx button{transition:opacity .15s}.fx button:active{opacity:.45}.fx .tab:not([hidden]){animation:in .28s ease-out}@keyframes in{from{opacity:0}}}
+#hero{background:linear-gradient(150deg,color-mix(in srgb,var(--ac),#fff 9%),color-mix(in srgb,var(--ac),#000 24%));color:var(--on);border-radius:26px;padding:12px 18px 18px}
+#hero .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:calc(15px*var(--z))}
+#eye{width:44px;margin-right:-10px;display:grid;place-items:center}#eye svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tot{font:700 calc(clamp(42px,13vw,54px)*var(--z))/1.05 var(--num);letter-spacing:-.03em}
+.meter{display:block;height:8px;border-radius:8px;background:color-mix(in srgb,var(--on) 28%,transparent);overflow:hidden;margin:14px 0 12px}.meter i{display:block;height:100%;border-radius:8px;background:var(--on)}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.two span{display:block;font-size:calc(14px*var(--z))}.two b{font:700 calc(22px*var(--z))/1.25 var(--num)}
+#week .sum{padding:0 0 14px}#bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:calc(13px*var(--z));color:var(--soft)}
+#bars div{display:grid;gap:6px}#bars .b{height:84px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line)}#bars .b i{width:11px;border-radius:4px 4px 0 0;background:var(--ac)}#bars .b i.o{background:light-dark(#e8590c,#ff922b)}#bars .now{color:var(--ink);font-weight:700}
+.key{display:flex;gap:16px;margin-top:12px;font-size:calc(14px*var(--z));color:var(--soft)}.key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--ac);margin-right:6px}.key .o::before{background:light-dark(#e8590c,#ff922b)}
 </style></head><body>
 <style>
 #strip{position:fixed;z-index:4;inset:0 0 auto;height:0}.sa #strip{height:var(--st);background:var(--ac)}
@@ -43,17 +52,14 @@ h3 button{font-weight:400;font-size:calc(17px*var(--z));min-height:32px}
 .nav{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:18px 4px 14px}
 .nav .soft{font-weight:600;font-size:calc(15px*var(--z))}
 #ava{width:44px;height:44px;flex:none}#ava img,#ava svg{display:block;width:40px;height:40px;border-radius:50%;margin:auto}
-#sum1{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 16px 14px}
-#hi{font-weight:600;font-size:calc(15px*var(--z));color:var(--tint)}
-#safe{font:700 calc(clamp(40px,12.5vw,52px)*var(--z))/1.08 var(--num);letter-spacing:-.03em;margin:6px 0 2px}
-#per{color:var(--soft);font-size:calc(15px*var(--z))}#ring{width:92px;height:92px;flex:none}
-#gift{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:11px 16px;border-top:.5px solid var(--line)}
+#gift{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:11px 16px}
 #gift>span{flex:1}#gift b{display:block;font-weight:600}
 .tile{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;color:#fff}.tile svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .week{display:flex;gap:5px;margin-top:6px}.week i{width:9px;height:9px;border-radius:50%;background:var(--fill)}.week i.y{background:var(--ac)}
 #wal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#wal button{background:var(--card);border-radius:20px;padding:13px 14px;text-align:left;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px}
-#wal b{font:700 calc(clamp(19px,5.6vw,23px)*var(--z))/1 var(--num);text-align:right;letter-spacing:-.02em}#wal span:last-child{grid-column:1/-1;color:var(--soft);font-weight:600;font-size:calc(16px*var(--z))}
+#wal button{background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c),#000 26%));color:#fff;border-radius:20px;padding:13px 15px 14px;text-align:left;display:grid;align-content:space-between;min-height:104px}
+#wal .wn{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:calc(16px*var(--z))}#wal .ic{color:#fff;background:#ffffff2b}
+#wal b{font:700 calc(clamp(21px,6.4vw,26px)*var(--z))/1.1 var(--num);letter-spacing:-.02em}#wal small{font-size:calc(13px*var(--z));font-weight:600}
 .row{display:flex;align-items:center;padding-left:16px;position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .row>.tick,.row>.in{transform:translateX(var(--x,0));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .swipe{position:absolute;inset:0 0 0 auto;width:156px;display:flex;transform:translateX(calc(156px + var(--x,0px)));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -94,8 +100,12 @@ button.tick+.in::after,.ic+.in::after{display:none!important}
 <main id="app">
 <section class="tab" id="t-today">
  <div class="nav"><div><p class="soft" id="day"></p><h1 class="sig" id="who">Reen</h1></div><button id="ava" data-t="me" aria-label="Settings"></button></div>
- <div class="card"><div id="sum1"><div><p id="hi"></p><p id="safe">–</p><p id="per">Loading…</p></div><svg id="ring" viewBox="-50 -50 100 100" role="img"></svg></div><button class="go" id="gift"></button></div>
+ <div id="hero"><div class="top"><span id="hi"></span><button id="eye" aria-label="Hide amounts"></button></div><p id="tot">–</p>
+  <span class="meter" role="img" id="ring"><i></i></span>
+  <div class="two"><div><span id="per">Loading…</span><b id="safe"></b></div><div><span>For bills</span><b id="held"></b></div></div></div>
+ <div class="card" style="margin-top:12px"><button class="go" id="gift"></button></div>
  <h3>Wallets<button class="txt" data-w="">Add</button></h3><div id="wal"></div>
+ <h3>This payday week</h3><div class="card pad" id="week"></div>
  <h3>Due soon</h3><div class="card" id="soon"></div>
  <h3>Spent today<button class="txt" data-add="spend">Add</button></h3><div class="card" id="spent"></div>
  <h3>Transactions<button class="txt" data-t="tx" id="more">See all</button></h3><div class="card" id="recent"></div>
