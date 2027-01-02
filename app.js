@@ -461,13 +461,16 @@ async function start(){
   }
   let s=null;try{s=localStorage.getItem(KEY);if(s)S=JSON.parse(s);navigator.storage?.persist?.()}catch{}
   if(s&&!(S.look.brand&&S.look.rose)){brand();store()}if(s)theme()
-  if('serviceWorker'in navigator&&location.protocol==='https:'){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&locked&&S.lock&&!$('rec'))location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  if('serviceWorker'in navigator&&location.protocol==='https:'){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(locked&&S.lock&&!$('rec'))location.reload();else stale=true});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;r.update().catch(()=>{})}).catch(()=>{})}
   if(!s){inboxEmpty();return}
   await gate();
   ready=true;draw();if(!inbox(true))hello();
 }
 function inboxEmpty(){stranger();inbox(false)}
+// A new version waits until she comes back to the app, so it never interrupts typing
+let stale=false,reg=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!locked)away=Date.now();return}
+  if(stale&&!locked&&!$('dlg').open)return location.reload();reg?.update().catch(()=>{});
   if(!ready)return;if(!locked){reload();draw()}
   if(away&&Date.now()-away>3e5&&S.lock)gate().then(()=>{if(!$('dlg').open&&!inbox(true))hello()});else if(!locked&&!$('dlg').open)hello()});
 start();
